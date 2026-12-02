@@ -234,5 +234,5 @@ Ao fim de cada etapa, o dev faz commit.
 - [x] 2. Lado do servidor — confirmada em 2026-12-02
 - [x] 3. Lado do navegador — confirmada em 2026-12-02
 - [x] 4. Formulário de local em React — confirmada em 2026-12-02
-- [ ] 5. Testes — entregue, aguardando conferência
-- [ ] 6. Build, CI e documentação
+- [x] 5. Testes — confirmada em 2026-12-02
+- [ ] 6. Build, CI e documentação — entregue, aguardando o CI verde no push da branch

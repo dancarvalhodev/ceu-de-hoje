@@ -39,14 +39,27 @@ lista junto.
   buscado por id; id inexistente dá 404 sozinho. Detalhes em `route-model-binding.md`.
 - **`$request->user()->locations()->create(...)`** grava já com o `user_id` do logado.
 - **`UpdateLocationRequest` herda do `StoreLocationRequest`:** mesmas regras e mensagens.
-- **Um formulário, duas telas:** `locations/_form.blade.php` entra por `@include` no `create` e no
-  `edit`. `old('name', $location->name)` mostra o que foi digitado (se a validação falhou) ou o
-  valor salvo. No `create`, o `$location` é um model novo, não salvo, com o fuso
-  `America/Sao_Paulo` já escolhido.
-- **`@method('PUT')` / `@method('DELETE')`:** o HTML só envia GET e POST; o campo oculto
-  `_method` diz ao Laravel qual verbo usar.
-- **Mensagem de sucesso:** `redirect()->with('status', ...)` grava na sessão só para a próxima
-  requisição (flash); o `<x-layout>` mostra `session('status')`.
+- **Lista e exclusão em Blade; criar e editar em React** (etapa 5). O menu e a faixa verde
+  continuam no `<x-layout>` nas duas.
+- **Um formulário, duas páginas:** `create` e `edit` devolvem `Inertia::render('Locations/Create')`
+  e `Inertia::render('Locations/Edit')`. As duas páginas usam o componente
+  `resources/js/Components/LocationForm.jsx` (`react.md`). O controller manda como props:
+  - `location`: os quatro campos. No `create`, vazios e com o fuso `America/Sao_Paulo`; no
+    `edit`, `$location->only(...)`, nunca o model inteiro, porque as props vão no HTML;
+  - `timezones`: `DateTimeZone::listIdentifiers()`, a mesma lista da regra `timezone` do Form
+    Request;
+  - `action`: a URL de envio, montada com `route()`, porque o JS não tem `route()` (sem Ziggy ou
+    Wayfinder).
+- **Verbo:** o `LocationForm` recebe `method="post"` ou `method="put"` e envia com
+  `submit(method, action)`. O `useForm` manda o `PUT` de verdade, sem o `@method('PUT')` do HTML.
+  A exclusão, que continua em Blade, ainda usa `@method('DELETE')`.
+- **Erros de validação:** o Form Request não mudou. Quando a validação falha, o Inertia entrega
+  as mensagens ao `errors` do `useForm`, e o formulário as mostra embaixo de cada campo.
+- **Mensagem de sucesso:** `store` e `update` montam
+  `redirect()->route('locations.index')->with('status', ...)` (o flash é gravado na hora) e o
+  passam para `Inertia::location()`. Assim o navegador sai do React e abre a lista Blade inteira,
+  onde o `<x-layout>` mostra `session('status')`. Detalhes em `inertia.md`. O `destroy` continua
+  com o `redirect()->with()` de sempre.
 
 ## Pegadinhas
 
@@ -55,9 +68,10 @@ lista junto.
   (`-23.55`), então o Form Request e o banco recebem o valor certo.
 
 - **Fuso padrão `America/Sao_Paulo` (decisão do dev):** acerta para a maior parte do público.
-  Quem mora em outro fuso precisa trocar. A pontuação não depende dele (usa as nuvens do momento
-  da consulta), mas os horários do alerta (etapa 4) e dos planetas (etapa 7) vão depender.
-  Detectar o fuso do navegador fica como ideia para a etapa 5, quando entra o JS.
+  Desde a etapa 5, "Novo local" já abre com o fuso do navegador, e o padrão só vale quando esse
+  fuso não está na lista do PHP (`geolocation.md`). A pontuação não depende do fuso (usa as
+  nuvens do momento da consulta), mas os horários do alerta (etapa 4) e dos planetas (etapa 7)
+  dependem.
 
 - **Editar e excluir passam pela `LocationPolicy`** (`Gate::authorize`): local de outro usuário
   dá 403. Detalhes em `authorization.md`.

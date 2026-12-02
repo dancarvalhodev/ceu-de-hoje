@@ -52,7 +52,7 @@ Diferente do Wecker (Slim, SQL à mão), aqui se usa o que o framework oferece:
 - **Jobs** com sufixo `Job` e nome de ação (`CheckSkyJob`); **Mailables** com nome do e-mail
   (`GoodSkyAlert`).
 
-## Blade (até a etapa 4)
+## Blade (telas ainda não convertidas)
 
 - Layout como componente (`resources/views/components/layout.blade.php`, usado como
   `<x-layout>`), como no curso.
@@ -67,6 +67,11 @@ React com Inertia. Componentes funcionais com hooks (`useState`, `useEffect`...)
 componentes de classe. Páginas Inertia em `resources/js/Pages/`, componentes em
 `resources/js/Components/`, hooks próprios em `resources/js/hooks/` com prefixo `use`
 (`useVisiblePlanets`). Arquivos `.jsx`, um componente por arquivo, com nome em PascalCase.
+
+Até a etapa 6, o menu e a faixa de `session('status')` ficam no `<x-layout>` em Blade: a view
+raiz `resources/views/app.blade.php` usa o layout, e a página React desenha só o conteúdo do
+`<main>`. URLs chegam às páginas como props, montadas com `route()` no controller. Para sair de
+uma página React para uma tela Blade, use `Inertia::location()`.
 
 ## Testes
 

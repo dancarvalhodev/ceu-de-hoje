@@ -24,6 +24,33 @@ classe por trás.
   ([docs](https://laravel.com/docs/13.x/database-testing#resetting-the-database-after-each-test)).
 - **`php artisan test`** detecta o Pest e o executa; é o que o `just test` roda.
 
+### Páginas React (Inertia)
+
+O servidor não desenha o HTML das páginas React, só manda as props em JSON. Por isso um
+`assertSee('Usar minha localização')` não acha o texto: ele está no JSX. Para essas páginas,
+use o `assertInertia`, que confere o componente e as props sem rodar o React
+([docs](https://inertiajs.com/docs/v3/advanced/testing)):
+
+```php
+use Inertia\Testing\AssertableInertia as Assert;
+
+$response->assertInertia(fn (Assert $page) => $page
+    ->component('Locations/Edit')
+    ->where('location.name', 'Sítio em Cunha')
+    ->where('action', route('locations.update', $location))
+);
+```
+
+- **`component()`** confere o nome da página e também se o arquivo
+  `resources/js/Pages/Locations/Edit.jsx` existe. O caminho procurado vem do
+  `config/inertia.php`.
+- **`where('location.name', ...)`** entra no array das props com notação de ponto.
+- **Para simular um envio feito pelo React**, use `withHeader('X-Inertia', 'true')`. Com ele, o
+  `Inertia::location()` responde `409` e o cabeçalho `X-Inertia-Location`; sem ele, responde o
+  redirect comum. O `LocationTest` testa os dois casos.
+- **O que acontece no navegador** (o botão de localização, o fuso detectado) não é coberto pelo
+  Pest. Isso foi conferido à mão na etapa 5; testes de componente (Vitest) ficam para a etapa 6.
+
 ## Pegadinhas
 
 - **Variáveis do `phpunit.xml` vencem o `.env`.** Se um teste se comporta diferente do navegador,

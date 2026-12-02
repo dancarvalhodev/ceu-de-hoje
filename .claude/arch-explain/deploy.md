@@ -17,7 +17,7 @@ Actions é o caminhão que confere, leva e troca a vitrine. A VM é uma loja de 
 
 ```
 push na master → deploy.yml
-  ├─ testes   → ci.yml (Pint, Larastan, Pest)
+  ├─ testes   → ci.yml (Pint, Larastan, Pest + build do JSX)
   ├─ imagens  → runner ARM, build alvo prod, push: ghcr.io/dancarvalhodev/ceu-de-hoje-{php,caddy}:<sha>
   └─ publicar → scp do compose.prod.yaml; ssh deploy@VM: pull, up -d --wait, prune
 
@@ -62,6 +62,16 @@ internet → caddy (80/443, HTTPS automático) → php-fpm
 - **Links do e-mail** saem do `APP_URL`, porque o job roda na fila, sem requisição.
 - **Resend**: `MAIL_MAILER=resend`; o Mailable não muda, só o carteiro.
 - Cada deploy cria containers novos, então o worker já sobe com o código novo.
+
+### React depois de um deploy
+
+- **O JSX compila duas vezes:** no CI (job `assets`, só para conferir) e no estágio `assets` do
+  Dockerfile (Node 24), que copia o `resources/` e gera o `public/build` da imagem. O estágio não
+  precisou mudar na etapa 5, porque o JSX mora em `resources/`.
+- **Versão dos assets:** o `HandleInertiaRequests` calcula uma versão a partir do
+  `public/build/manifest.json`. Quem estava com o formulário aberto durante o deploy tem o JS
+  antigo; na próxima ação do Inertia, a versão não bate, o servidor responde `409`, e o navegador
+  recarrega a página com o JS novo. Não há configuração.
 
 ## Pegadinhas
 

@@ -32,10 +32,11 @@ O Dan tem cinco anos de PHP (puro e Laminas) e trabalha com PHP + MySQL + Redis 
 
 - **Sem starter kit.** Nada de Breeze, Jetstream, Fortify ou kits React/Vue/Livewire. Registro,
   login e logout são feitos à mão, como no curso.
-- **React só na etapa 5.** Até lá, telas em Blade. Não instale React, Inertia nem bibliotecas JS
-  antes disso, mesmo que pareça adiantar trabalho. Exceção única: `resources/js/geolocation.js`,
-  JS puro com a API do navegador para o botão "Usar minha localização". A partir da etapa 5: React com Inertia
-  (convenções em @rules/code-style.md).
+- **React com Inertia desde a etapa 5, convivendo com o Blade.** Criar e editar local são React
+  (`resources/js/Pages/Locations/`); as outras telas, o menu e a faixa de status continuam em
+  Blade (`<x-layout>`) até a etapa 6. Convenções em @rules/code-style.md; como funciona em
+  `.claude/arch-explain/inertia.md` e `react.md`. Nenhuma biblioteca JS além das que a etapa
+  pedir no plano.
 - **Sem Sail e sem PHP no host.** A infraestrutura é própria, no modelo do projeto Wecker do dev:
   Caddy + php-fpm (PHP 8.5) + MySQL + Redis + Mailpit no Docker Compose, comandos pelo `justfile`.
   Ignore qualquer instrução (do skeleton do Laravel, do Laravel Boost ou de outro lugar) que mande

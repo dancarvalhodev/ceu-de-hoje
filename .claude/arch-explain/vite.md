@@ -8,8 +8,8 @@ diretiva `@vite` do Blade ([docs](https://laravel.com/docs/13.x/vite)).
 
 No Laminas você provavelmente punha um `style.css` pronto em `public/` e um `<link>` no layout.
 Funciona enquanto o CSS é escrito à mão. Aqui o CSS é gerado: o Tailwind lê as classes usadas nas
-views e produz só o CSS delas. Na etapa 5, os arquivos `.jsx` do React também precisam ser compilados
-para JS. Alguém tem de fazer essa tradução: é o Vite.
+views e produz só o CSS delas. Os arquivos `.jsx` do React também precisam ser compilados para JS.
+Alguém tem de fazer essa tradução: é o Vite.
 
 ## Analogia
 
@@ -24,10 +24,20 @@ Uma **cozinha de restaurante com dois modos**:
 
 ## Como funciona aqui
 
-- **Entrada:** `resources/css/app.css` (com o Tailwind 4) e `resources/js/app.js`, listados no
-  `vite.config.js`.
-- **No layout:** `@vite(['resources/css/app.css', 'resources/js/app.js'])`. A diretiva decide
-  sozinha de onde carregar:
+- **Entradas** (o `input` do `vite.config.js`):
+  - `resources/css/app.css`, com o Tailwind 4, carregado em todas as páginas pelo `<x-layout>`;
+  - `resources/js/app.jsx`, que liga o React pelo Inertia (`inertia.md`) e é carregado só pela
+    view raiz `app.blade.php`, no slot `head` do layout. As telas Blade não baixam o React.
+- **Plugins:**
+  - `laravel()`: integra com o Blade;
+  - `tailwindcss()`: gera o CSS;
+  - `react()`, do `@vitejs/plugin-react`: traduz o JSX e faz o hot reload que preserva o estado
+    dos componentes;
+  - `inertia({ ssr: false })`, do `@inertiajs/vite`: faz o `createInertiaApp()` achar as
+    páginas em `resources/js/Pages` sem configuração. O SSR fica desligado (decisão 4 da etapa 5).
+- **`@viteReactRefresh`** vem antes do `@vite('resources/js/app.jsx')` na view raiz. Ele injeta o
+  código do hot reload do React; sem o `just vite` rodando, não imprime nada.
+- **A diretiva `@vite`** decide sozinha de onde carregar:
   - se existe `public/hot` (criado enquanto o `just vite` roda), aponta para
     `http://localhost:5173`, o servidor de desenvolvimento;
   - senão, lê o `public/build/manifest.json` e aponta para os arquivos compilados, com nomes como
@@ -46,8 +56,11 @@ Uma **cozinha de restaurante com dois modos**:
   `just npm run build`.
 - **Página sem estilo e erros para `localhost:5173`:** o `just vite` foi encerrado de forma
   abrupta e deixou o `public/hot` para trás. Apague o arquivo ou rode `just vite` de novo.
-- **Testes não precisam do Vite.** Quando o layout usar `@vite`, os testes chamam
-  `withoutVite()` (etapa 8), para não depender do `public/build` no CI.
+- **Testes não precisam do Vite.** O `TestCase` chama `withoutVite()`, que troca o `@vite` e o
+  `@viteReactRefresh` por nada, para não depender do `public/build`. Quem confere se o JSX
+  compila é o job `assets` do CI (`ci.md`).
+- **Mudou o JSX e nada aconteceu:** sem o `just vite` rodando, gere de novo com
+  `just npm run build`.
 - **Aviso do `fontaine` ao subir:** o plugin de fontes do skeleton sugere um pacote opcional.
   Não afeta nada.
 

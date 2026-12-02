@@ -2,9 +2,10 @@
 
 ## O que é
 
-Um botão no formulário de local que preenche latitude e longitude com a posição do navegador,
-pela [Geolocation API](https://developer.mozilla.org/pt-BR/docs/Web/API/Geolocation_API), nativa
-do navegador. Não é recurso do Laravel nem biblioteca: é JS puro.
+Um botão no formulário de local que preenche latitude, longitude e fuso com a posição do
+navegador, pela [Geolocation API](https://developer.mozilla.org/pt-BR/docs/Web/API/Geolocation_API),
+nativa do navegador. Não é recurso do Laravel nem biblioteca: é uma API do navegador, chamada de
+dentro do componente React do formulário.
 
 ## Analogia
 
@@ -14,17 +15,21 @@ coordenadas. O Laravel só recebe o formulário já preenchido, como se você ti
 
 ## Como funciona aqui
 
-- **Arquivo:** `resources/js/geolocation.js`, importado no `resources/js/app.js`. O `@vite` do
-  `<x-layout>` já carrega o `app.js` em todas as páginas (ver `vite.md`).
-- **Ligação com o HTML:** o script procura o botão por `data-geolocation` e escreve a mensagem
-  no elemento `data-geolocation-status` (ambos no `_form.blade.php`, usado por criar e editar).
-  Se a página não tem o botão, o script não faz nada.
+- **Arquivo:** `resources/js/Components/LocationForm.jsx`, função `fillWithCurrentPosition`,
+  ligada ao botão por `onClick`. O componente é usado pelas páginas de criar e editar.
+  Até a etapa 4, era o `resources/js/geolocation.js`, em JS puro.
 - **O clique:** `navigator.geolocation.getCurrentPosition()` pede a permissão e devolve
-  `coords.latitude` e `coords.longitude`, gravados nos campos `#latitude` e `#longitude` com 6
-  casas (a precisão da coluna `decimal`).
+  `coords.latitude` e `coords.longitude`. Eles entram no estado do formulário (`setData`) com 6
+  casas, a precisão da coluna `decimal`, e o React redesenha os campos. Como a resposta chega
+  depois do clique, o `setData` recebe uma função que parte do estado mais recente (`react.md`).
+- **Fuso:** o mesmo clique preenche o fuso com
+  `Intl.DateTimeFormat().resolvedOptions().timeZone`, a função `browserTimezone`. Se o fuso do
+  navegador não estiver na lista do PHP, o campo fica como estava.
+- **Fuso ao abrir "Novo local":** a página `Create` passa `detectTimezone` e o formulário já
+  começa com o fuso do navegador, com `America/Sao_Paulo` como reserva (decisões 7 e 8 da
+  etapa 5).
+- **Mensagem de andamento** ("Buscando sua localização...") fica num `useState` do componente.
 - **Servidor:** nada muda. O Form Request valida os valores como se tivessem sido digitados.
-- **Exceção à regra do projeto:** é o único JS antes da etapa 5 (registrado no `CLAUDE.md` e no
-  `docs/PROJETO.md`). Na etapa 5, vira parte do componente React do formulário.
 
 ## Pegadinhas
 
@@ -32,8 +37,9 @@ coordenadas. O Laravel só recebe o formulário já preenchido, como se você ti
   No deploy (etapa 4), o site precisa estar em HTTPS.
 - **Permissão negada fica lembrada.** Se você clicou "Bloquear", o navegador não pergunta de novo:
   libere no cadeado ao lado do endereço.
-- **Campo `number` e vírgula:** o JS grava o valor com ponto (`-23.550000`) direto na propriedade
-  `value`, que sempre usa ponto; o navegador mostra no formato local. Não há conflito.
+- **Campo `number` e vírgula:** o `toFixed(6)` gera o valor com ponto (`-23.550000`), que é o
+  formato do `value` de um `<input type="number">`; o navegador mostra no formato local. Não há
+  conflito.
 - **Precisão no desktop:** sem GPS, o navegador estima pela rede (Wi-Fi ou IP). Pode errar por
   alguns quilômetros, o que não muda as nuvens nem a pontuação.
 - **JS mudou e nada aconteceu:** sem o `just vite` rodando, gere de novo com `just npm run build`.

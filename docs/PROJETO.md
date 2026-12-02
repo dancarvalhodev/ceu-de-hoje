@@ -14,7 +14,8 @@ completo e publicado, que dê para explicar para qualquer um.
   na frente, **php-fpm** (Ubuntu 24.04), worker da fila e scheduler, tudo no Docker Compose e
   comandado pelo `justfile`. Sem Sail.
 - **MySQL** (dados), **Redis** (sessão, cache e fila), **Mailpit** (e-mail em desenvolvimento).
-- **Blade** até a etapa 4. **React + Inertia** a partir da etapa 5. Vite para os assets.
+- **Blade** até a etapa 4. **React + Inertia** a partir da etapa 5, convivendo com o Blade (o
+  menu e as telas ainda não convertidas) até a etapa 6. Vite para os assets.
 - **Pest** (testes), **Pint** (padrão de código), **Larastan** (análise estática).
 - **GitHub Actions** para CI. Deploy em instância ARM na **Oracle Cloud**.
 - Fase da lua: pacote **solaris/php-moon-phase** (cálculo local, sem API).
@@ -25,8 +26,9 @@ completo e publicado, que dê para explicar para qualquer um.
 
 - Starter kit (Breeze, Jetstream, kits React/Vue/Livewire) e Fortify. O login é feito à mão, como
   no curso Getting Started with Laravel.
-- React, Inertia ou qualquer framework JS antes da etapa 5. A única exceção é o botão "Usar minha
-  localização" do cadastro de local, em JS puro (`resources/js/geolocation.js`).
+- React, Inertia ou qualquer framework JS antes da etapa 5. Até ela, a única exceção foi o botão
+  "Usar minha localização", em JS puro; na etapa 5 ele passou para o componente React do
+  formulário.
 - Login social, recuperação de senha, verificação de e-mail, painel de admin, API pública,
   multi-idioma. Podem virar versão 2.
 
