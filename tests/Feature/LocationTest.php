@@ -2,6 +2,7 @@
 
 use App\Models\Location;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('a user registers a location under their own account', function () {
     $user = User::factory()->create();
@@ -96,13 +97,78 @@ test('a user cannot edit, update or delete another user location', function () {
     expect($location->fresh()->name)->toBe('Do vizinho');
 });
 
-test('the location form offers to use the browser location', function () {
+test('the create page renders the React form with the timezones and the store URL', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->get(route('locations.create'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Locations/Create')
+        ->where('location.name', '')
+        ->where('location.timezone', 'America/Sao_Paulo')
+        ->where('timezones', DateTimeZone::listIdentifiers())
+        ->where('action', route('locations.store'))
+    );
+});
+
+test('the React form page keeps the Blade menu', function () {
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->get(route('locations.create'));
 
     $response->assertOk();
-    $response->assertSee('Usar minha localização');
+    $response->assertSee('Meus locais');
+});
+
+test('the edit page renders the React form with the location values', function () {
+    $location = Location::factory()->create([
+        'name' => 'Sítio em Cunha',
+        'latitude' => -23.074,
+        'longitude' => -44.959,
+        'timezone' => 'America/Sao_Paulo',
+    ]);
+
+    $response = $this->actingAs($location->user)->get(route('locations.edit', $location));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Locations/Edit')
+        ->where('location.name', 'Sítio em Cunha')
+        ->where('location.latitude', -23.074)
+        ->where('location.longitude', -44.959)
+        ->where('location.timezone', 'America/Sao_Paulo')
+        ->where('timezones', DateTimeZone::listIdentifiers())
+        ->where('action', route('locations.update', $location))
+    );
+});
+
+test('a store sent by Inertia leaves for the Blade list with the status message', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->withHeader('X-Inertia', 'true')->post(route('locations.store'), [
+        'name' => 'Sítio em Cunha',
+        'latitude' => -23.074,
+        'longitude' => -44.959,
+        'timezone' => 'America/Sao_Paulo',
+    ]);
+
+    $response->assertStatus(409);
+    $response->assertHeader('X-Inertia-Location', route('locations.index'));
+    $response->assertSessionHas('status', 'Local cadastrado.');
+});
+
+test('an update sent by Inertia leaves for the Blade list with the status message', function () {
+    $location = Location::factory()->create();
+
+    $response = $this->actingAs($location->user)->withHeader('X-Inertia', 'true')->put(route('locations.update', $location), [
+        'name' => 'Novo nome',
+        'latitude' => 10,
+        'longitude' => 20,
+        'timezone' => 'America/Manaus',
+    ]);
+
+    $response->assertStatus(409);
+    $response->assertHeader('X-Inertia-Location', route('locations.index'));
+    $response->assertSessionHas('status', 'Local atualizado.');
 });
 
 test('a visitor is sent to the login page', function () {

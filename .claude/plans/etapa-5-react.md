@@ -107,6 +107,10 @@ O cronograma divide a etapa em duas sessões:
    `RedirectResponse`: `store` e `update` montam `redirect()->route(...)->with('status', ...)`
    (que grava o flash na hora) e o passam para `Inertia::location()`. Sem `X-Inertia`, o próprio
    redirect volta, e os testes atuais continuam valendo.
+10. **`config/inertia.php` só com `pages` (2026-12-02).** O padrão do pacote procura as páginas
+    em `resources/js/pages`, em minúsculas. No Mac o `assertInertia` passaria, mas no CI (Linux)
+    não acharia `Pages/`. O config foi publicado e reduzido à chave `pages`
+    (`paths` = `js/Pages`, `extensions` = `jsx`); o pacote mescla o resto com `mergeConfigFrom`.
 
 ## Regras de sempre
 
@@ -229,6 +233,6 @@ Ao fim de cada etapa, o dev faz commit.
 - [x] 1. Estudar e documentar o Inertia — confirmada em 2026-12-02
 - [x] 2. Lado do servidor — confirmada em 2026-12-02
 - [x] 3. Lado do navegador — confirmada em 2026-12-02
-- [ ] 4. Formulário de local em React — entregue, aguardando conferência
-- [ ] 5. Testes
+- [x] 4. Formulário de local em React — confirmada em 2026-12-02
+- [ ] 5. Testes — entregue, aguardando conferência
 - [ ] 6. Build, CI e documentação

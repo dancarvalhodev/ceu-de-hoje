@@ -151,7 +151,9 @@ $response->assertInertia(fn (Assert $page) => $page
 
 Por padrão, `testing.ensure_pages_exist` falha o teste se o arquivo `.jsx` do componente não
 existir. Ele confere o arquivo em `resources/js/Pages`, não o build, então o CI não precisa de
-Node para isso.
+Node para isso. O padrão do pacote é `js/pages`, em minúsculas. Por isso o `config/inertia.php`
+existe, só com a chave `pages` apontando para `js/Pages`: sem ele, o teste passaria no Mac (disco
+sem distinção de maiúsculas) e falharia no CI (Linux).
 
 ## Pegadinhas
 
