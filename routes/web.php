@@ -24,5 +24,3 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/sky', SkyController::class)->name('sky');
 });
-
-Route::inertia('/inertia-check', 'InertiaCheck', ['message' => 'React funcionando'])->name('inertia-check');

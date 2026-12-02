@@ -1,0 +1,161 @@
+# React (componentes, estado e formulário)
+
+## O que é
+
+[React](https://react.dev/learn) é uma biblioteca JS para montar telas a partir de **componentes**:
+funções que recebem dados (as **props**) e devolvem o pedaço de tela que esses dados descrevem.
+Quando um dado muda, o React chama a função de novo e atualiza só o que mudou no HTML.
+
+Neste projeto, o React entra pelo Inertia (`inertia.md`) e por enquanto desenha só o formulário
+de local. Versão: **React 19**, em **JSX** (sem TypeScript).
+
+## Analogia
+
+**Planilha × calculadora.**
+
+- **JS puro (o antigo `geolocation.js`)** é a calculadora: você faz a conta e escreve o resultado
+  na tela à mão (`document.getElementById('latitude').value = ...`). Se esquecer de atualizar um
+  lugar, a tela fica errada.
+- **React** é a planilha: você muda o valor da célula (o **estado**) e todas as fórmulas que
+  dependem dela (o JSX) se recalculam sozinhas. Você nunca escreve na tela, só muda o dado.
+
+A virada de chave é essa: **não mexa na tela; mude o dado e deixe o React redesenhar.**
+
+## Como funciona aqui
+
+### Componente, JSX e props
+
+```jsx
+export default function Create({ location, timezones, action }) {
+    return (
+        <>
+            <h1 className="text-2xl font-bold">Novo local</h1>
+            <LocationForm location={location} timezones={timezones} action={action} method="post" />
+        </>
+    );
+}
+```
+
+- **Componente** é uma função com nome em PascalCase, um por arquivo. Páginas Inertia ficam em
+  `resources/js/Pages/`, peças reaproveitáveis em `resources/js/Components/`.
+- **JSX** é o "HTML dentro do JS". O `@vitejs/plugin-react` o traduz para JS comum (`vite.md`).
+  Diferenças do HTML: `className` em vez de `class` e `htmlFor` em vez de `for`, porque `class` e
+  `for` são palavras do JS.
+- **`{expressão}`** escreve um valor JS no JSX, como o `{{ }}` do Blade, e também escapa o HTML.
+- **Props** são os argumentos do componente. `({ location, timezones })` é desestruturação (abaixo).
+  Nas páginas, as props vêm do `Inertia::render()` do controller. Nos componentes filhos, vêm do
+  pai, como em `<LocationForm location={location} />`.
+- **`<>...</>`** (fragmento): o componente precisa devolver um elemento só. O fragmento agrupa
+  vários sem criar uma `<div>` a mais.
+
+### Equivalentes do Blade
+
+| Blade | JSX |
+|---|---|
+| `{{ $name }}` | `{name}` |
+| `@if ($errors->has('name'))` | `{errors.name && <p>...</p>}` |
+| `@foreach ($timezones as $timezone)` | `{timezones.map((timezone) => <option key={timezone}>...)}` |
+| `@include('locations._form', [...])` | `<LocationForm ... />` |
+| `@error('name') {{ $message }} @enderror` | `{errors.name && <p>{errors.name}</p>}` |
+
+O **`key`** no `map` é obrigatório: um valor único por item, com o qual o React sabe qual
+`<option>` é qual entre um desenho e outro.
+
+### Estado: `useState` e `useForm`
+
+Uma função de componente roda **de novo a cada desenho**, e as variáveis comuns dela voltam ao
+início. Para guardar algo entre um desenho e outro, usa-se um **hook**: uma função com prefixo
+`use`, chamada sempre no topo do componente ([regras dos hooks](https://react.dev/reference/rules/rules-of-hooks)).
+
+```jsx
+const [geolocationStatus, setGeolocationStatus] = useState('');
+```
+
+- [`useState`](https://react.dev/reference/react/useState) devolve o valor atual e uma função
+  para trocá-lo. Chamar `setGeolocationStatus('...')` troca o valor **e** pede um novo desenho.
+- O valor inicial (`''`) só vale no primeiro desenho.
+
+```jsx
+const { data, setData, submit, processing, errors } = useForm({ ...location, timezone: initialTimezone });
+```
+
+- [`useForm`](https://inertiajs.com/docs/v3/the-basics/forms) é um hook do Inertia: um
+  `useState` que sabe enviar formulário.
+  - `data`: os valores dos campos;
+  - `setData`: altera um ou mais campos;
+  - `submit(method, url)`: envia o formulário;
+  - `processing`: `true` durante o envio;
+  - `errors`: as mensagens do Form Request.
+- Também recebe os valores iniciais **uma vez só**. É por isso que o fuso detectado é calculado
+  antes, sem `useEffect` (decisão 8 do plano da etapa 5).
+
+### Input controlado
+
+```jsx
+<input value={data.name} onChange={(event) => setData('name', event.target.value)} />
+```
+
+O React é o dono do valor: o campo mostra `data.name`, e cada tecla chama `setData`, que muda o
+estado e redesenha o campo. Com isso, para preencher um campo por código (o botão "Usar minha
+localização"), basta chamar `setData`, sem `getElementById`.
+
+### Eventos
+
+- `onSubmit={handleSubmit}`, `onClick={fillWithCurrentPosition}`: passe a **função**, sem
+  parênteses. Com `onClick={fill()}`, ela rodaria a cada desenho.
+- `event.preventDefault()` no `handleSubmit` impede o envio comum do navegador (que trocaria a
+  página); quem envia é o `submit()` do `useForm`, em segundo plano.
+
+### `setData` com função
+
+```jsx
+setData((previous) => ({
+    ...previous,
+    latitude: position.coords.latitude.toFixed(6),
+}));
+```
+
+- **O problema:** o GPS responde segundos depois do clique. O `data` visto pela função do clique é
+  o daquele momento, uma "fotografia" chamada *closure*. Usar esse `data` apagaria o que foi
+  digitado no meio-tempo.
+- **A solução:** passar uma **função** para o `setData`. Ele confere o tipo do argumento
+  (`typeof x === 'function'`, o `is_callable` do PHP), chama a função com o estado **daquele
+  instante** e usa o que ela devolve como novo estado.
+- **`previous` não é palavra reservada:** é só o nome do parâmetro. Quem entrega o valor é o
+  `setData`, como o `array_map` entrega cada `$item` ao callback.
+- **Regra prática:** se o novo valor depende do anterior, passe uma função
+  ([docs](https://react.dev/reference/react/useState#updating-state-based-on-the-previous-state)).
+
+### JS que aparece o tempo todo
+
+- **Spread `...`:** `{ ...location, timezone: x }` copia as chaves de `location` e sobrescreve
+  `timezone`. É o `[...$location, 'timezone' => $x]` do PHP: o último vence.
+- **Desestruturação:** `const { data, errors } = useForm(...)` cria uma variável por chave, como
+  `['data' => $data, 'errors' => $errors] = $form;` no PHP.
+- **Arrow function:** `(event) => setData(...)` é o `fn ($event) => ...` do PHP. Para devolver um
+  objeto direto, ele vai entre parênteses: `() => ({ ... })`. Sem eles, as `{` seriam lidas como
+  o corpo da função.
+
+## Pegadinhas
+
+- **`class` e `for` no JSX** não funcionam: use `className` e `htmlFor`.
+- **Campo que não deixa digitar:** tem `value` mas não tem `onChange`. Um input controlado
+  precisa dos dois.
+- **Aviso "value should not be null" no console:** o valor inicial veio `null`. O controller manda
+  `''` para campos vazios (veja o `create()`).
+- **Aviso "Each child in a list should have a unique key":** faltou o `key` no `map`.
+- **Hook dentro de `if` ou de laço:** proibido. Hooks ficam sempre no topo do componente, na
+  mesma ordem a cada desenho.
+- **`useEffect` para calcular valor inicial:** desnecessário quando o dado está disponível na hora,
+  e o componente seria desenhado duas vezes
+  ([You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)). O
+  `useEffect` serve para sincronizar com algo externo (buscar dados, timers).
+
+## Comandos úteis
+
+```bash
+just vite              # hot reload: salvou o .jsx, a tela muda sem perder o estado
+just npm run build     # confere se o JSX compila
+```
+
+O console do navegador (F12) mostra os avisos do React e os erros de JSX em tempo de execução.

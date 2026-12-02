@@ -99,6 +99,14 @@ O cronograma divide a etapa em duas sessões:
    - o botão "Usar minha localização" também preenche o fuso, inclusive no editar;
    - a lista de fusos vem do controller (`DateTimeZone::listIdentifiers()`), a mesma usada pela
      regra `timezone` do Form Request.
+8. **Fuso inicial sem `useEffect` (2026-12-02).** O `Intl` responde na hora, então o Create passa
+   a prop `detectTimezone` e o `LocationForm` já começa o `useForm` com o fuso detectado. Evita
+   um render a mais e o pai mexendo no estado do filho. O `useEffect` fica para quando houver
+   dado a buscar (etapas 6 e 7).
+9. **Flash pelo `RedirectResponse` (2026-12-02).** O `Inertia::location()` do v3 aceita um
+   `RedirectResponse`: `store` e `update` montam `redirect()->route(...)->with('status', ...)`
+   (que grava o flash na hora) e o passam para `Inertia::location()`. Sem `X-Inertia`, o próprio
+   redirect volta, e os testes atuais continuam valendo.
 
 ## Regras de sempre
 
@@ -220,7 +228,7 @@ Ao fim de cada etapa, o dev faz commit.
 
 - [x] 1. Estudar e documentar o Inertia — confirmada em 2026-12-02
 - [x] 2. Lado do servidor — confirmada em 2026-12-02
-- [ ] 3. Lado do navegador — entregue, aguardando conferência
-- [ ] 4. Formulário de local em React
+- [x] 3. Lado do navegador — confirmada em 2026-12-02
+- [ ] 4. Formulário de local em React — entregue, aguardando conferência
 - [ ] 5. Testes
 - [ ] 6. Build, CI e documentação

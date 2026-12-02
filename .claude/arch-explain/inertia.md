@@ -74,7 +74,8 @@ visitas feitas pelo Inertia (com X-Inertia: true)
 ### Formulários e validação
 
 - O hook `useForm` do `@inertiajs/react` guarda os campos (`data`, `setData`), envia
-  (`post(url)`, `put(url)`) e devolve `errors` e `processing`
+  (`submit(method, url)`, ou `post(url)` e `put(url)`) e devolve `errors` e `processing`. Mais
+  detalhes em `react.md`
   ([forms](https://inertiajs.com/docs/v3/the-basics/forms)).
 - **O Form Request não muda.** Se a validação falha, ele redireciona de volta como sempre. O
   Inertia segue o redirect, recebe a mesma página com a prop `errors`, e o `useForm` preenche
@@ -103,18 +104,28 @@ como um `fetch()` do JS), a página continua na tela, e o Inertia espera receber
 **A saída é avisar o Inertia que o próximo destino não é uma página dele.** É o que faz o
 `Inertia::location(url)` ([redirects](https://inertiajs.com/docs/v3/the-basics/redirects)):
 
-1. O `store` salva e responde `Inertia::location(route('locations.index'))`.
+1. O `store` salva e responde `Inertia::location($redirect)`, em que `$redirect` é o
+   `redirect()->route('locations.index')` de sempre.
 2. Como a requisição veio do Inertia, a resposta é **409** com o cabeçalho
    `X-Inertia-Location: /locations`. Quer dizer: "isto não é comigo, vá até lá você mesmo".
 3. O Inertia faz `window.location = '/locations'`: o navegador abre a lista de verdade, como um
    clique num link comum, e a página Blade aparece inteira, com o menu.
 
 Numa requisição sem o cabeçalho `X-Inertia`, como as dos testes atuais, o `Inertia::location()`
-vira um redirect normal.
+devolve o próprio `$redirect`.
 
-**E a faixa verde?** O `Inertia::location()` não tem `->with('status', ...)`. A mensagem é
-gravada antes, com `session()->flash('status', 'Local cadastrado.')`. O flash vale para a próxima
-requisição, que é a lista, e o `<x-layout>` mostra a faixa como sempre.
+**E a faixa verde?** O `->with('status', 'Local cadastrado.')` grava o flash na sessão no
+momento em que é chamado, então ele continua no `$redirect` antes de passar pelo
+`Inertia::location()`:
+
+```php
+$redirect = redirect()->route('locations.index')->with('status', 'Local cadastrado.');
+
+return Inertia::location($redirect);
+```
+
+O flash vale para a próxima requisição, que é a lista, e o `<x-layout>` mostra a faixa como
+sempre.
 
 **Até quando?** Isso só é preciso enquanto a lista for Blade. Quando ela virar React, o `store`
 volta a usar um `redirect()` comum: o Inertia segue o redirect, recebe a ficha da lista e troca só

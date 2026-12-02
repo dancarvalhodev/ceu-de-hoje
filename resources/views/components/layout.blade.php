@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Céu de Hoje</title>
     @fonts
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite('resources/css/app.css')
     {{ $head ?? '' }}
 </head>
 <body class="min-h-screen bg-slate-950 font-sans text-slate-100">
