@@ -6,6 +6,7 @@
     <title>Céu de Hoje</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{ $head ?? '' }}
 </head>
 <body class="min-h-screen bg-slate-950 font-sans text-slate-100">
     <header class="border-b border-slate-800">

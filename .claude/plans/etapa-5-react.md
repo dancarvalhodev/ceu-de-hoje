@@ -218,8 +218,8 @@ Ao fim de cada etapa, o dev faz commit.
 
 ## Progresso
 
-- [ ] 1. Estudar e documentar o Inertia — entregue, aguardando conferência
-- [ ] 2. Lado do servidor
+- [x] 1. Estudar e documentar o Inertia — confirmada em 2026-12-02
+- [ ] 2. Lado do servidor — entregue, aguardando conferência
 - [ ] 3. Lado do navegador
 - [ ] 4. Formulário de local em React
 - [ ] 5. Testes
