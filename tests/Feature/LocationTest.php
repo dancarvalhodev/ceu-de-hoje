@@ -111,15 +111,6 @@ test('the create page renders the React form with the timezones and the store UR
     );
 });
 
-test('the React form page keeps the Blade menu', function () {
-    $user = User::factory()->create();
-
-    $response = $this->actingAs($user)->get(route('locations.create'));
-
-    $response->assertOk();
-    $response->assertSee('Meus locais');
-});
-
 test('the edit page renders the React form with the location values', function () {
     $location = Location::factory()->create([
         'name' => 'Sítio em Cunha',

@@ -48,16 +48,26 @@ visitas feitas pelo Inertia (com X-Inertia: true)
   `resources/js/Pages/Locations/Create.jsx`. Quem faz essa busca é o plugin `@inertiajs/vite`, e
   por isso o `app.jsx` só precisa de `createInertiaApp()` sem argumentos
   ([client-side setup](https://inertiajs.com/docs/v3/installation/client-side-setup)).
-- **View raiz:** `resources/views/app.blade.php` (nome padrão `app`). Ela usa o **nosso
-  `<x-layout>`**. O menu e a faixa verde de status continuam em Blade, e o React ocupa só o
-  `<main>` (decisão 2 do plano da etapa 5). O layout ganha um slot `head` para o que só a página
-  React precisa: `@viteReactRefresh`, `@vite('resources/js/app.jsx')` e `<x-inertia::head />`
-  ([server-side setup](https://inertiajs.com/docs/v3/installation/server-side-setup)).
+- **View raiz:** `resources/views/app.blade.php` (nome padrão `app`). É só a casca HTML:
+  - `<head>` com `@fonts`, `@viteReactRefresh`, `@vite` do CSS e do `app.jsx` e
+    `<x-inertia::head />`;
+  - `<body>` só com `<x-inertia::app />`.
+
+  Desde a etapa 6, o menu e a faixa verde são React (`Components/Layout.jsx`), e não mais o
+  `<x-layout>` ([server-side setup](https://inertiajs.com/docs/v3/installation/server-side-setup)).
+- **Layout padrão:** o `app.jsx` chama `createInertiaApp({ layout: () => Layout })`, que embrulha
+  toda página no `Layout`. Ao navegar entre páginas Inertia, só o `children` troca; o menu
+  continua montado.
 - **Middleware `HandleInertiaRequests`** (gerado por `artisan inertia:middleware`, registrado no
   grupo `web` em `bootstrap/app.php`). Ele:
   - responde com HTML ou com JSON conforme o cabeçalho `X-Inertia`;
   - compartilha com todas as páginas o que estiver no método `share()`
-    ([shared data](https://inertiajs.com/docs/v3/data-props/shared-data));
+    ([shared data](https://inertiajs.com/docs/v3/data-props/shared-data)). Aqui:
+    - `auth.user`, só com o `name`, ou `null`;
+    - `flash.status`, a faixa verde;
+    - `urls`, os links do menu.
+
+    É o `View::share()` do Inertia, e o React lê com `usePage().props`;
   - entrega os erros de validação da sessão como a prop `errors`;
   - calcula a versão dos assets (abaixo).
 

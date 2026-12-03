@@ -133,7 +133,7 @@ local antigo até a resposta chegar.
 8. **Sem deploy até o fim da etapa 8 do cronograma:** tudo na `feature/react`, sem PR para a
    `master`. Registrado no `CLAUDE.md`.
 
-### Propostas do plano (confirmar na revisão)
+### Propostas do plano (aprovadas pelo dev em 2026-12-03)
 
 9. **Layout padrão pela opção `layout` do `createInertiaApp`**, em vez de declarar o layout em
    cada página.
@@ -153,6 +153,13 @@ local antigo até a resposta chegar.
     - "63%" no `MoonPhase`.
 
     O servidor manda números crus.
+
+13. **Links para telas Blade com `<a>` (etapa 1, 2026-12-03).** Um `<Link>` do Inertia para uma
+    tela Blade recebe HTML e o mostra numa janela modal.
+    - Enquanto o destino for Blade, o menu usa `<a>` comum. Cada link vira `<Link>` quando a
+      tela é convertida (2a, 2b e 3).
+    - Pelo mesmo motivo, o `LogoutController` responde `Inertia::location()` até a home virar
+      React (2a), e depois volta ao redirect comum.
 
 ### Decidir com o dev
 
@@ -345,7 +352,7 @@ cronograma.
 
 ## Progresso
 
-- [ ] 1. Layout e menu em React
+- [ ] 1. Layout e menu em React — entregue, aguardando conferência
 - [ ] 2a. Home, login e registro
 - [ ] 2b. Lista e exclusão de locais
 - [ ] 3. "Céu agora" em Inertia e o ScoreCard

@@ -48,12 +48,35 @@ export default function Create({ location, timezones, action }) {
 - **`<>...</>`** (fragmento): o componente precisa devolver um elemento só. O fragmento agrupa
   vários sem criar uma `<div>` a mais.
 
+### Layout, `children` e `usePage`
+
+```jsx
+export default function Layout({ children }) {
+    const { auth, flash, urls } = usePage().props;
+    // ...
+    return <main>{children}</main>;
+}
+```
+
+- **`children`** é a prop especial com o que foi posto "dentro" do componente; aqui, a página
+  atual. É o `{{ $slot }}` do `<x-layout>`.
+- **`usePage()`** é um hook do Inertia que dá acesso às props da página atual, inclusive às
+  compartilhadas pelo `share()` (`auth`, `flash`, `urls`). Serve para o componente que não
+  recebeu esses dados do pai, como o `Layout`.
+- **`<Link>`** do Inertia é um `<a>` que faz a visita por XHR e troca só a página, sem
+  recarregar. Com `method="post" as="button"`, vira um botão que envia `POST`, com CSRF: é o
+  "Sair".
+- **Pegadinha:** `<Link>` só para páginas Inertia. Para uma tela Blade, use `<a>` comum. Senão,
+  o Inertia recebe HTML e o mostra numa janela modal.
+
 ### Equivalentes do Blade
 
 | Blade | JSX |
 |---|---|
 | `{{ $name }}` | `{name}` |
 | `@if ($errors->has('name'))` | `{errors.name && <p>...</p>}` |
+| `@auth ... @endauth` | `{auth.user !== null && (<>...</>)}` |
+| `{{ $slot }}` | `{children}` |
 | `@foreach ($timezones as $timezone)` | `{timezones.map((timezone) => <option key={timezone}>...)}` |
 | `@include('locations._form', [...])` | `<LocationForm ... />` |
 | `@error('name') {{ $message }} @enderror` | `{errors.name && <p>{errors.name}</p>}` |
