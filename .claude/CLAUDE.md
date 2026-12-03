@@ -27,6 +27,12 @@ O Dan tem cinco anos de PHP (puro e Laminas) e trabalha com PHP + MySQL + Redis 
   framework, não contorná-lo.
 - **Use os geradores** (`just artisan make:*`) e diga no relatório qual comando rodou, para ele
   aprender a usá-los.
+- **React: explique e documente sempre.** Ele está começando em React, então todo conceito de
+  React ou do Inertia usado no código (componente, props, hook, estado, evento, `router`,
+  `usePage`...) é explicado no relatório, com uma ponte para PHP ou Blade. Também é registrado em
+  `.claude/arch-explain/react.md`, ou no documento do assunto, na mesma etapa em que aparece.
+- **Respostas diretas.** Quando ele perguntar algo, responda direto ao ponto, em poucas linhas.
+  Mais contexto, só se ele pedir.
 
 ## Regras do projeto
 
@@ -47,6 +53,8 @@ O Dan tem cinco anos de PHP (puro e Laminas) e trabalha com PHP + MySQL + Redis 
 - **Código em inglês, interface em português.** Classes, métodos, tabelas, rotas e commits em
   inglês. Textos de tela, mensagens de validação e e-mails em português. Documentação e conversa em
   português.
+- **Sem deploy até o fim da etapa 8 do cronograma.** As etapas 6 a 8 acontecem na branch
+  `feature/react`, sem PR para a `master`: o merge na `master` dispara o deploy.
 - **Git é do dev.** Nunca rode `git add`, `commit`, `push` ou `stash`, nem abra PR. Quando ele
   pedir, escreva só a mensagem de commit (regras na skill `modo-codando`).
 - **Apagar arquivos é com o dev:** liste o `! rm ...` para ele rodar.

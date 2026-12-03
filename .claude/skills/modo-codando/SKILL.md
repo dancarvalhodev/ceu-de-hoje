@@ -116,8 +116,18 @@ anteriores.
 
 ## Como explicar
 
+- **Pergunta do dev: resposta direta.** Responda ao que ele perguntou, em poucas linhas, sem
+  seções nem contexto extra. Se ele quiser mais, ele pergunta.
 - **Comece pela analogia.** Explicações curtas, que abrem com uma analogia e depois a ligam ao
   código.
+- **React sempre explicado e documentado.** O dev é iniciante em React. Todo conceito de React
+  ou do Inertia usado na etapa (componente, props, hook, estado, evento, `router`, `usePage`...)
+  aparece no relatório:
+  - conceito novo: 1 a 3 frases, com uma ponte para PHP ou Blade;
+  - conceito já visto: uma linha que o cite e aponte para o documento.
+
+  O conceito também entra em `.claude/arch-explain/react.md`, ou no documento do assunto, na
+  mesma etapa.
 - **Conceito antes do código.** Em um recurso do Laravel ou do React que aparece pela primeira vez
   (Policy, Form Request, route model binding, Job, `useState`, `useEffect`...), explique a ideia antes
   de mostrar o que mudou.
@@ -138,6 +148,8 @@ com o título e a pergunta. Acrescente uma seção apenas quando ela tiver algo 
 
 - **Laravel:** só quando a etapa usou um recurso do Laravel que ele ainda não viu neste projeto
   (1 a 3 frases: analogia + a mágica, com link da documentação).
+- **React:** sempre que a etapa escreveu ou mudou JSX. Lista os conceitos de React e do Inertia
+  usados, como manda "Como explicar".
 - **Conferir:** só quando há algo que ele precisa conferir obrigatoriamente (um comando para rodar,
   um teste manual no navegador, um passo fora do repositório), com o resultado esperado.
 - **Não verificado ou com falha:** sempre que um teste, o Larastan ou o Pint falhou ou não pôde
@@ -148,6 +160,9 @@ com o título e a pergunta. Acrescente uma seção apenas quando ela tiver algo 
 
 Laravel:
 <só se houver recurso novo>
+
+React:
+<sempre que a etapa tocou JSX>
 
 Conferir:
 <só se for obrigatório>
@@ -162,7 +177,8 @@ testados") em vez de "concluída".
 `validation.md`, `testing.md`, `ci.md`), no formato: o que é, analogia, como funciona aqui,
 pegadinhas, comandos úteis. Como o dev está aprendendo o framework, **crie o documento quando a
 etapa introduzir um assunto que ainda não tem um**. Atualize um documento existente **só quando a
-mudança invalidar o que está escrito** nele. As dúvidas que o dev levantar durante a conferência
+mudança invalidar o que está escrito** nele. A exceção é o React: um conceito de React que aparece
+pela primeira vez sempre entra no `react.md`, ou no documento do assunto. As dúvidas que o dev levantar durante a conferência
 entram no documento quando ele concordar.
 
 Depois da pergunta, **pare**. Não comece a etapa seguinte no mesmo turno e não a prepare "para
