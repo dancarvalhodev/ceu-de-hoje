@@ -339,6 +339,25 @@ local antigo até a resposta chegar.
    (`http://<ip-do-mac>`), o botão de localização não funciona, porque a API exige HTTPS fora do
    `localhost`. É esperado.
 
+### Sessão 10: documentação mais clara
+
+10. **Revisar a documentação.** Reescrever os documentos de `.claude/arch-explain/` com o app já
+    todo em React. É uma etapa só de texto, sem mudar código.
+    - **Português simples:** frases curtas, um assunto por item e nada de jargão sem explicação.
+    - **Uma analogia clara por documento**, ligada ao dia a dia ou ao que o dev já conhece (PHP,
+      Blade, Laminas).
+    - **React primeiro:** `react.md`, `inertia.md`, `vite.md` e `geolocation.md`, com uma ponte
+      para PHP ou Blade em cada conceito. Incluir o que surgiu nas conversas: o `&&` lido como
+      "então" e o `children` como o `{{ $slot }}`.
+    - **Documentos curtos:** cortar detalhe interno que não ajuda no dia a dia (por exemplo, as
+      chaves do Redis por dentro e a comparação longa com o PHP-DI).
+    - **Atualizar o que a etapa 6 mudou:** menu em React, telas convertidas e a regra de não
+      fazer deploy até a etapa 8.
+    - **`README.md` da pasta** como índice: assunto → documento.
+
+    Conferência: o dev lê `react.md` e `inertia.md` e diz se ficou claro. O que não ficar, a gente
+    reescreve antes de fechar.
+
 Ao fim de cada etapa, o dev faz commit. Sem PR para a `master` até o fim da etapa 8 do
 cronograma.
 
@@ -362,3 +381,4 @@ cronograma.
 - [ ] 7. Seletor de local
 - [ ] 8. Fechar a "Céu agora"
 - [ ] 9. Deixar bom no celular
+- [ ] 10. Documentação mais clara
