@@ -11,7 +11,7 @@ export default function Index({ locations, createUrl }) {
 
     return (
         <>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold">Seus locais</h1>
                 <Link href={createUrl} className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold hover:bg-indigo-500">
                     Novo local
@@ -25,17 +25,17 @@ export default function Index({ locations, createUrl }) {
             {locations.length > 0 && (
                 <ul className="mt-6 divide-y divide-slate-800">
                     {locations.map((location) => (
-                        <li key={location.id} className="flex items-center justify-between py-3">
+                        <li key={location.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <p className="font-semibold">{location.name}</p>
-                                <p className="text-sm text-slate-400">
+                                <p className="text-sm break-words text-slate-400">
                                     {location.latitude}, {location.longitude} · {location.timezone}
                                 </p>
                             </div>
 
-                            <div className="flex items-center gap-4 text-sm">
-                                <Link href={location.editUrl} className="hover:underline">Editar</Link>
-                                <button type="button" onClick={() => destroy(location)} className="text-red-400 hover:underline">
+                            <div className="flex items-center gap-6 text-sm sm:gap-4">
+                                <Link href={location.editUrl} className="py-2 hover:underline">Editar</Link>
+                                <button type="button" onClick={() => destroy(location)} className="py-2 text-red-400 hover:underline">
                                     Excluir
                                 </button>
                             </div>

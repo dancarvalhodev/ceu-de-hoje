@@ -74,9 +74,14 @@ test.each([
 - **`render()`** desenha o componente; **`screen.getByText()`** acha o elemento pelo texto e
   falha se não achar. **`toBeInTheDocument()`** vem do `jest-dom`, carregado no setup.
 - **Teste ao lado do componente:** `Components/ScoreCard.jsx` e `Components/ScoreCard.test.jsx`.
-- **Configuração:** a seção `test` do `vite.config.js` (`environment: 'jsdom'`, só os
+- **Configuração:** o `vitest.config.js` (só o plugin do React, `environment: 'jsdom'` e só os
   `resources/js/**/*.test.jsx`) e o `resources/js/test-setup.js`, que carrega o `jest-dom` e
   desmonta o componente depois de cada teste (`cleanup()`).
+- **Por que um arquivo separado do `vite.config.js`:** o Vitest procura o `vitest.config.js`
+  primeiro. Se lesse o `vite.config.js`, carregaria o plugin `laravel()`, que se recusa a rodar
+  fora do `build` quando a variável `CI` existe, e o GitHub Actions sempre a define. O erro é
+  "You should not run the Vite HMR server in CI environments". Para reproduzir aqui:
+  `docker compose run --rm -e CI=true node npm test`.
 - **Pacotes** (só de desenvolvimento): `vitest`, `@testing-library/react`,
   `@testing-library/jest-dom` e `jsdom`.
 

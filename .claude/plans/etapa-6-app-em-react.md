@@ -173,6 +173,11 @@ local antigo até a resposta chegar.
     "Nublado"): a nota já diz se o céu está bom, e as faixas seriam escolha nossa. Se fizer falta,
     entra no visual novo da etapa 8 do cronograma.
 
+16. **`vitest.config.js` separado (2026-12-08).** O CI falhou no `npm test`: lendo o
+    `vite.config.js`, o Vitest carregava o plugin `laravel()`, que aborta fora do `build` quando
+    existe a variável `CI`. A configuração de teste saiu do `vite.config.js` para um arquivo
+    próprio, só com o plugin do React.
+
 ## Regras de sempre
 
 - Sem starter kit; nenhuma biblioteca JS além das listadas em "Versões".
@@ -386,5 +391,5 @@ cronograma.
 - [x] 6. CloudCover — confirmada em 2026-12-08
 - [x] 7. Seletor de local — confirmada em 2026-12-08
 - [x] 8. Fechar a "Céu agora" — confirmada em 2026-12-08
-- [ ] 9. Deixar bom no celular
+- [x] 9. Deixar bom no celular — confirmada em 2026-12-08
 - [ ] 10. Documentação mais clara

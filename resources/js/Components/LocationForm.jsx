@@ -67,7 +67,7 @@ export default function LocationForm({ location, timezones, action, method, subm
                 {errors.name && <p className="mt-1 text-sm text-red-400">{errors.name}</p>}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label htmlFor="latitude" className="block text-sm">Latitude</label>
                     <input
@@ -104,7 +104,7 @@ export default function LocationForm({ location, timezones, action, method, subm
             </div>
 
             <div>
-                <button type="button" onClick={fillWithCurrentPosition} className="text-sm text-indigo-400 hover:underline">
+                <button type="button" onClick={fillWithCurrentPosition} className="py-2 text-sm text-indigo-400 hover:underline">
                     Usar minha localização
                 </button>
                 <p className="mt-1 text-sm text-slate-400">{geolocationStatus}</p>
@@ -129,7 +129,7 @@ export default function LocationForm({ location, timezones, action, method, subm
             <button
                 type="submit"
                 disabled={processing}
-                className="rounded bg-indigo-600 px-4 py-2 font-semibold hover:bg-indigo-500 disabled:opacity-50"
+                className="w-full rounded bg-indigo-600 px-4 py-3 font-semibold hover:bg-indigo-500 disabled:opacity-50 sm:w-auto sm:py-2"
             >
                 {submitLabel}
             </button>

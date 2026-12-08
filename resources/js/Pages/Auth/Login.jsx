@@ -48,7 +48,7 @@ export default function Login({ action }) {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="rounded bg-indigo-600 px-4 py-2 font-semibold hover:bg-indigo-500 disabled:opacity-50"
+                    className="w-full rounded bg-indigo-600 px-4 py-3 font-semibold hover:bg-indigo-500 disabled:opacity-50 sm:w-auto sm:py-2"
                 >
                     Entrar
                 </button>

@@ -38,7 +38,7 @@ export default function Sky({ locations, location, score, cloudCover, moon, skyU
                 </div>
             )}
 
-            <dl className="mt-6 grid grid-cols-2 gap-4">
+            <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {cloudCover !== null && <CloudCover cloudCover={cloudCover} />}
                 <MoonPhase name={moon.name} illumination={moon.illumination} />
             </dl>

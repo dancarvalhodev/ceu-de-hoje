@@ -32,9 +32,4 @@ export default defineConfig({
             ignored: ['**/storage/framework/views/**'],
         },
     },
-    test: {
-        environment: 'jsdom',
-        setupFiles: ['resources/js/test-setup.js'],
-        include: ['resources/js/**/*.test.jsx'],
-    },
 });

@@ -47,6 +47,12 @@ Uma **cozinha de restaurante com dois modos**:
 - **Em container:** o Vite roda no serviço `node`. O `vite.config.js` escuta em `0.0.0.0:5173`
   para ser alcançado de fora do container e anuncia `localhost` ao navegador (`hmr.host`).
 - **`refresh: true`:** recarrega a página quando uma view Blade muda, não só o CSS ou o JS.
+- **Celular primeiro:** no Tailwind, a classe sem prefixo vale para toda largura, e `sm:` só a
+  partir de 640 px ([responsive design](https://tailwindcss.com/docs/responsive-design)). É um
+  `@media (min-width: 640px)` escrito na própria classe. Então `grid-cols-1 sm:grid-cols-2` é
+  uma coluna no celular e duas no computador. O alvo do projeto é 375 px, no modo de
+  dispositivo do F12. Botões de enviar ocupam a largura toda no celular (`w-full sm:w-auto`), e
+  links soltos ganham `py-2` para ficar fácil acertar com o dedo.
 - **Quando usar cada um:**
   - mexendo em tela: `just vite` aberto num terminal;
   - só no PHP, sem mudar classes: o build do `just install` basta;
