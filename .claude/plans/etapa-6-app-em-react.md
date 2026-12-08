@@ -161,6 +161,14 @@ local antigo até a resposta chegar.
     - Pelo mesmo motivo, o `LogoutController` responde `Inertia::location()` até a home virar
       React (2a), e depois volta ao redirect comum.
 
+14. **Login e registro na etapa 2a (2026-12-08, aplicada, aguardando o dev).**
+    - `/login` e `/register` com controllers invocáveis (`LoginPageController` e
+      `RegisterPageController`), o plano B da 2a. Uma closure nas props do `Route::inertia()`
+      fica nos `defaults` da rota e quebra o `route:cache` do `php artisan optimize` no deploy.
+    - `LoginController` e `RegisterController` respondem `Inertia::location()` até a 2b, pelo
+      mesmo motivo da decisão 13: o destino, a lista de locais, ainda é Blade. Na 2b voltam ao
+      redirect comum.
+
 ### Decidir com o dev
 
 - **Antes da etapa 6:** o `CloudCover` mostra só a porcentagem ou também um texto derivado dela
@@ -227,6 +235,7 @@ local antigo até a resposta chegar.
      - "Editar" com `<Link>`;
      - "Excluir" com `confirm()` e `router.delete` (decisão 3).
    - **`store` e `update`** voltam ao `redirect()->with()` comum; sai o `Inertia::location()`.
+     O mesmo vale para `LoginController` e `RegisterController` (decisão 14).
    - **Testes:**
      - a lista mostra só os locais do usuário (`assertInertia`);
      - os dois testes de `409` viram testes de redirect com o flash;
@@ -371,8 +380,8 @@ cronograma.
 
 ## Progresso
 
-- [ ] 1. Layout e menu em React — entregue, aguardando conferência
-- [ ] 2a. Home, login e registro
+- [x] 1. Layout e menu em React — confirmada em 2026-12-08 (commit c6ec255)
+- [ ] 2a. Home, login e registro — entregue, aguardando conferência
 - [ ] 2b. Lista e exclusão de locais
 - [ ] 3. "Céu agora" em Inertia e o ScoreCard
 - [ ] 4. MoonPhase

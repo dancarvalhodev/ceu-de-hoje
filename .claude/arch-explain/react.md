@@ -6,8 +6,8 @@
 funções que recebem dados (as **props**) e devolvem o pedaço de tela que esses dados descrevem.
 Quando um dado muda, o React chama a função de novo e atualiza só o que mudou no HTML.
 
-Neste projeto, o React entra pelo Inertia (`inertia.md`) e por enquanto desenha só o formulário
-de local. Versão: **React 19**, em **JSX** (sem TypeScript).
+Neste projeto, o React entra pelo Inertia (`inertia.md`) e desenha o layout, a home, o login, o
+registro e o formulário de local. Versão: **React 19**, em **JSX** (sem TypeScript).
 
 ## Analogia
 
@@ -67,7 +67,8 @@ export default function Layout({ children }) {
   recarregar. Com `method="post" as="button"`, vira um botão que envia `POST`, com CSRF: é o
   "Sair".
 - **Pegadinha:** `<Link>` só para páginas Inertia. Para uma tela Blade, use `<a>` comum. Senão,
-  o Inertia recebe HTML e o mostra numa janela modal.
+  o Inertia recebe HTML e o mostra numa janela modal. Hoje: home, "Entrar" e "Criar conta" são
+  `<Link>`; "Céu agora" e "Meus locais" continuam `<a>` até virarem React.
 
 ### Equivalentes do Blade
 
@@ -111,6 +112,21 @@ const { data, setData, submit, processing, errors } = useForm({ ...location, tim
   - `errors`: as mensagens do Form Request.
 - Também recebe os valores iniciais **uma vez só**. É por isso que o fuso detectado é calculado
   antes, sem `useEffect` (decisão 8 do plano da etapa 5).
+
+No login e no registro, o método é sempre `POST`, então se usa o atalho `post(url, opções)`:
+
+```jsx
+post(action, {
+    onFinish: () => reset('password'),
+});
+```
+
+- **`post(url)`** é o `submit('post', url)` com nome mais curto.
+- **`onFinish`** é um callback que o Inertia chama quando o envio termina, com sucesso ou erro.
+  Funciona como um `finally` do PHP.
+- **`reset('password')`** devolve o campo ao valor inicial (`''`). Com erro de senha, o e-mail
+  continua preenchido e a senha volta vazia, como acontecia no Blade (o `onlyInput('email')`).
+- **`disabled={processing}`** no botão evita o duplo clique enquanto o envio está em andamento.
 
 ### Input controlado
 

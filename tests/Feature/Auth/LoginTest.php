@@ -1,6 +1,29 @@
 <?php
 
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
+
+test('a guest opens the login page with the URL to send the form', function () {
+    $response = $this->get(route('login'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Auth/Login')
+        ->where('action', route('login.store'))
+    );
+});
+
+test('a login sent by Inertia leaves for the Blade list of locations', function () {
+    $user = User::factory()->create(['password' => 'segredo123']);
+
+    $response = $this->withHeader('X-Inertia', 'true')->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'segredo123',
+    ]);
+
+    $response->assertStatus(409);
+    $response->assertHeader('X-Inertia-Location', route('locations.index'));
+    $this->assertAuthenticatedAs($user);
+});
 
 test('a user logs in with the right password', function () {
     $user = User::factory()->create(['password' => 'segredo123']);

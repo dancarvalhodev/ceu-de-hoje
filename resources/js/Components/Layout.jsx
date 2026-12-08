@@ -7,13 +7,13 @@ export default function Layout({ children }) {
         <>
             <header className="border-b border-slate-800">
                 <nav className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-                    <a href={urls.home} className="text-lg font-semibold">Céu de Hoje</a>
+                    <Link href={urls.home} className="text-lg font-semibold">Céu de Hoje</Link>
 
                     <div className="flex items-center gap-4 text-sm">
                         {auth.user === null && (
                             <>
-                                <a href={urls.login} className="hover:underline">Entrar</a>
-                                <a href={urls.register} className="hover:underline">Criar conta</a>
+                                <Link href={urls.login} className="hover:underline">Entrar</Link>
+                                <Link href={urls.register} className="hover:underline">Criar conta</Link>
                             </>
                         )}
 

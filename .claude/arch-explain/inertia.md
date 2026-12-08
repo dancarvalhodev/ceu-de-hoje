@@ -95,7 +95,8 @@ visitas feitas pelo Inertia (com X-Inertia: true)
 ### Sair de uma página React para uma tela Blade
 
 É o que acontece ao clicar em "Cadastrar" no formulário React, porque a lista de locais
-continua em Blade.
+continua em Blade. O login e o registro, também em React, caem na mesma lista e usam a mesma
+saída.
 
 **O jeito antigo (Blade):** o navegador envia o formulário e troca a página inteira pela
 resposta. Se a resposta é um redirect para a lista, o navegador abre a lista. Tudo certo.
@@ -137,9 +138,17 @@ return Inertia::location($redirect);
 O flash vale para a próxima requisição, que é a lista, e o `<x-layout>` mostra a faixa como
 sempre.
 
-**Até quando?** Isso só é preciso enquanto a lista for Blade. Quando ela virar React, o `store`
-volta a usar um `redirect()` comum: o Inertia segue o redirect, recebe a ficha da lista e troca só
-o conteúdo.
+**Até quando?** Isso só é preciso enquanto a lista for Blade. Quando ela virar React, o `store`,
+o `update`, o login e o registro voltam a usar um `redirect()` comum: o Inertia segue o redirect,
+recebe a ficha da lista e troca só o conteúdo. O logout já voltou, porque a home virou React.
+
+### Página sem controller: `Route::inertia()`
+
+`Route::inertia('/', 'Home')` é o `Route::view()` do Inertia: desenha uma página sem controller.
+Serve só para props fixas. **Não passe closure nas props** (`fn () => route(...)`): elas ficam nos
+`defaults` da rota, e o `route:cache` (que o `php artisan optimize` do deploy roda) não sabe
+serializar closure ali. Página que precisa de uma URL montada com `route()`, como o login, ganha
+um controller invocável (`LoginPageController`).
 
 ### Versão dos assets
 

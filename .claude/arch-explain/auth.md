@@ -16,15 +16,16 @@ de volta quem já entrou e tenta se cadastrar de novo.
 
 | Rota | Nome | Middleware | Quem atende |
 |---|---|---|---|
-| `GET /register` | `register` | `guest` | `Route::view` → `auth/register.blade.php` |
+| `GET /register` | `register` | `guest` | `Auth\RegisterPageController` → `Pages/Auth/Register.jsx` |
 | `POST /register` | `register.store` | `guest` | `Auth\RegisterController` (invocável) |
-| `GET /login` | `login` | `guest` | `Route::view` → `auth/login.blade.php` |
+| `GET /login` | `login` | `guest` | `Auth\LoginPageController` → `Pages/Auth/Login.jsx` |
 | `POST /login` | `login.store` | `guest` | `Auth\LoginController` (invocável) |
 | `POST /logout` | `logout` | `auth` | `Auth\LogoutController` (invocável) |
 
 - **Validação no `RegisterRequest`** ([Form Request](https://laravel.com/docs/13.x/validation#form-request-validation)):
-  o Laravel valida antes de chamar o controller. Se falhar, volta para o formulário com os erros
-  (`@error`) e os campos preenchidos (`old()`). Mensagens em português no `messages()`.
+  o Laravel valida antes de chamar o controller. Se falhar, volta para o formulário, e os erros
+  chegam ao `errors` do `useForm` (`react.md`). Os campos continuam preenchidos porque a página
+  React não recarrega. Mensagens em português no `messages()`.
 - **Senha sem `Hash::make` no controller:** o model `User` tem o cast `'password' => 'hashed'`,
   que gera o hash ao salvar.
 - **`User::create($request->validated())`:** só os campos validados chegam ao model, e o
@@ -39,9 +40,12 @@ de volta quem já entrou e tenta se cadastrar de novo.
 - **`redirect()->intended(...)`:** quem foi barrado em `/locations` e mandado ao login volta para
   `/locations`; quem abriu o login direto cai no destino padrão.
 - **Logout:** `Auth::logout()`, `session()->invalidate()` (apaga a sessão) e
-  `regenerateToken()` (novo token CSRF). É `POST` com `@csrf`, para que um link externo não
-  derrube a sessão de ninguém.
-- **`@guest` / `@auth`** no `<x-layout>` decidem o menu.
+  `regenerateToken()` (novo token CSRF). É `POST`, para que um link externo não derrube a sessão
+  de ninguém.
+- **O menu** depende de `auth.user` (`share()`, `inertia.md`) no `Layout.jsx`, e de
+  `@guest` / `@auth` no `<x-layout>` das telas ainda em Blade.
+- **Até a etapa 2b**, login e registro respondem com `Inertia::location()`, porque o destino (a
+  lista de locais) ainda é Blade (`inertia.md`).
 
 ## Pegadinhas
 

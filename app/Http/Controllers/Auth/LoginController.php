@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 class LoginController extends Controller
 {
-    public function __invoke(LoginRequest $request): RedirectResponse
+    public function __invoke(LoginRequest $request): Response
     {
         $credentials = $request->validated();
 
@@ -22,6 +23,8 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('locations.index'));
+        $redirect = redirect()->intended(route('locations.index'));
+
+        return Inertia::location($redirect);
     }
 }

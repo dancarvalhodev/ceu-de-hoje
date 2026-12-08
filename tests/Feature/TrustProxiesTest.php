@@ -1,11 +1,14 @@
 <?php
 
+use Inertia\Testing\AssertableInertia as Assert;
+
 // No proxy sits in front of the app, so X-Forwarded-* headers come from the client and are ignored
 test('a forged X-Forwarded-Proto does not change the links', function () {
     $response = $this->withHeader('X-Forwarded-Proto', 'https')->get('/login');
 
-    $response->assertOk();
-    $response->assertSee('action="http://localhost/login"', false);
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('action', 'http://localhost/login')
+    );
 });
 
 test('a forged X-Forwarded-For does not change the client ip', function () {
