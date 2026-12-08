@@ -84,7 +84,10 @@ test('a user without locations gets the link to register one', function () {
         ->component('Sky')
         ->has('locations', 0)
         ->where('createLocationUrl', route('locations.create'))
+        ->missing('location')
         ->missing('score')
+        ->missing('cloudCover')
+        ->missing('moon')
     );
     Http::assertNothingSent();
 });

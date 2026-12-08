@@ -148,8 +148,9 @@ sem distinção de maiúsculas) e falharia no CI (Linux).
 
 ## Pegadinhas
 
-- **HTML numa janela modal:** um `<Link>` ou um redirect levou o Inertia a uma tela Blade. Use
-  `<a>` no link, ou `Inertia::location()` no controller.
+- **HTML numa janela modal:** um `<Link>` ou um redirect levou o Inertia a algo que não é página
+  Inertia (uma tela Blade, um download). Use `<a>` no link, ou `Inertia::location()` no
+  controller. Desde a etapa 6 não há tela Blade, então hoje isso não acontece.
 - **Texto do React não aparece no `assertSee`.** O servidor só manda o JSON das props, e quem
   escreve o texto do botão é o React, no navegador. Teste com `assertInertia`.
 - **Tudo nas props é público.** Vai no HTML da página. Nada de senha, token ou model inteiro.

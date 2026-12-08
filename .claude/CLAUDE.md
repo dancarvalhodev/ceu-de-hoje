@@ -38,9 +38,9 @@ O Dan tem cinco anos de PHP (puro e Laminas) e trabalha com PHP + MySQL + Redis 
 
 - **Sem starter kit.** Nada de Breeze, Jetstream, Fortify ou kits React/Vue/Livewire. Registro,
   login e logout são feitos à mão, como no curso.
-- **React com Inertia desde a etapa 5, convivendo com o Blade.** Criar e editar local são React
-  (`resources/js/Pages/Locations/`); as outras telas, o menu e a faixa de status continuam em
-  Blade (`<x-layout>`) até a etapa 6. Convenções em @rules/code-style.md; como funciona em
+- **Telas em React com Inertia.** Desde a etapa 6, todas as telas, o menu e a faixa de status
+  são React (`resources/js/Pages/`, `Components/Layout.jsx`). Em Blade ficam só a casca
+  `app.blade.php` e o e-mail `mail/good-sky-alert.blade.php`. Convenções em @rules/code-style.md; como funciona em
   `.claude/arch-explain/inertia.md` e `react.md`. Nenhuma biblioteca JS além das que a etapa
   pedir no plano.
 - **Sem Sail e sem PHP no host.** A infraestrutura é própria, no modelo do projeto Wecker do dev:

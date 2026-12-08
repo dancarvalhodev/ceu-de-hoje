@@ -52,13 +52,11 @@ Diferente do Wecker (Slim, SQL à mão), aqui se usa o que o framework oferece:
 - **Jobs** com sufixo `Job` e nome de ação (`CheckSkyJob`); **Mailables** com nome do e-mail
   (`GoodSkyAlert`).
 
-## Blade (telas ainda não convertidas)
+## Blade (só a casca e o e-mail)
 
-- Layout como componente (`resources/views/components/layout.blade.php`, usado como
-  `<x-layout>`), como no curso.
-- `@csrf` em todo formulário; `@method('PUT')`/`@method('DELETE')` para os verbos que o HTML não
-  tem.
-- `old()` para repovoar campos e `@error` para mostrar a mensagem do campo.
+Desde a etapa 6, o Blade fica só na view raiz do Inertia (`resources/views/app.blade.php`) e no
+e-mail (`resources/views/mail/good-sky-alert.blade.php`). Tela nova é React.
+
 - `{{ }}` sempre; `{!! !!}` só com motivo escrito no relatório.
 
 ## React (a partir da etapa 5)
@@ -68,10 +66,12 @@ componentes de classe. Páginas Inertia em `resources/js/Pages/`, componentes em
 `resources/js/Components/`, hooks próprios em `resources/js/hooks/` com prefixo `use`
 (`useVisiblePlanets`). Arquivos `.jsx`, um componente por arquivo, com nome em PascalCase.
 
-Até a etapa 6, o menu e a faixa de `session('status')` ficam no `<x-layout>` em Blade: a view
-raiz `resources/views/app.blade.php` usa o layout, e a página React desenha só o conteúdo do
-`<main>`. URLs chegam às páginas como props, montadas com `route()` no controller. Para sair de
-uma página React para uma tela Blade, use `Inertia::location()`.
+O menu e a faixa de `session('status')` ficam no `Components/Layout.jsx`, aplicado a todas as
+páginas pela opção `layout` do `createInertiaApp`; a página desenha só o conteúdo do `<main>`.
+Dados comuns a todas as páginas (usuário, flash, URLs do menu) vêm do `share()` do
+`HandleInertiaRequests` e são lidos com `usePage()`. URLs chegam às páginas como props, montadas
+com `route()` no controller. Props mínimas: `$model->only(...)`, nunca o model inteiro. Estado
+que dá para pôr na URL (como o local escolhido) fica na URL, sem `useState`.
 
 ## Testes
 

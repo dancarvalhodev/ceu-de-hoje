@@ -6,8 +6,9 @@
 funções que recebem dados (as **props**) e devolvem o pedaço de tela que esses dados descrevem.
 Quando um dado muda, o React chama a função de novo e atualiza só o que mudou no HTML.
 
-Neste projeto, o React entra pelo Inertia (`inertia.md`) e desenha o layout, a home, o login, o
-registro e as telas de local. Versão: **React 19**, em **JSX** (sem TypeScript).
+Neste projeto, o React entra pelo Inertia (`inertia.md`) e desenha todas as telas: o layout, a
+home, o login, o registro, as telas de local e a "Céu agora". Versão: **React 19**, em **JSX**
+(sem TypeScript).
 
 ## Analogia
 
@@ -165,6 +166,26 @@ function changeLocation(event) {
   vale de novo: ele mostraria o local errado. Um `key` que muda faz o React jogar o componente
   fora e montar outro, com o `defaultValue` novo. É o mesmo `key` do `map`, usado aqui para
   "recomeçar do zero quando o local mudar".
+
+### Página que só compõe: `Sky.jsx`
+
+```
+Pages/Sky.jsx          ← props do SkyController
+├─ (sem locais) aviso + link "Cadastrar um local"
+├─ LocationPicker      ← locations, selectedId, skyUrl
+├─ aviso ou ScoreCard  ← score
+├─ CloudCover          ← cloudCover (só se a previsão chegou)
+└─ MoonPhase           ← name, illumination
+```
+
+Pelo [Thinking in React](https://react.dev/learn/thinking-in-react):
+
+- **A página só monta as peças:** recebe as props do controller e repassa a cada componente só o
+  que ele usa. É uma view Blade que só faz `<x-...>` com os dados do controller.
+- **Sem `useState`:** nada aqui muda sem uma visita ao servidor. O local escolhido mora na URL,
+  nota, nuvens e lua vêm calculadas, e a formatação acontece ao desenhar.
+- **Props mínimas:** o controller manda `$location->only('id', 'name')`, nunca o model inteiro,
+  e números crus em vez de texto pronto.
 
 ### Equivalentes do Blade
 

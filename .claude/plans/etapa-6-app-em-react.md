@@ -385,6 +385,6 @@ cronograma.
 - [x] 5. Vitest e Testing Library — confirmada em 2026-12-08
 - [x] 6. CloudCover — confirmada em 2026-12-08
 - [x] 7. Seletor de local — confirmada em 2026-12-08
-- [ ] 8. Fechar a "Céu agora"
+- [x] 8. Fechar a "Céu agora" — confirmada em 2026-12-08
 - [ ] 9. Deixar bom no celular
 - [ ] 10. Documentação mais clara

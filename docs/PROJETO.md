@@ -14,8 +14,8 @@ completo e publicado, que dê para explicar para qualquer um.
   na frente, **php-fpm** (Ubuntu 24.04), worker da fila e scheduler, tudo no Docker Compose e
   comandado pelo `justfile`. Sem Sail.
 - **MySQL** (dados), **Redis** (sessão, cache e fila), **Mailpit** (e-mail em desenvolvimento).
-- **Blade** até a etapa 4. **React + Inertia** a partir da etapa 5, convivendo com o Blade (o
-  menu e as telas ainda não convertidas) até a etapa 6. Vite para os assets.
+- **Blade** até a etapa 4. **React + Inertia** a partir da etapa 5; desde a etapa 6, todas as
+  telas são React, e o Blade fica só na casca `app.blade.php` e no e-mail. Vite para os assets.
 - **Pest** (testes), **Pint** (padrão de código), **Larastan** (análise estática).
 - **GitHub Actions** para CI. Deploy em instância ARM na **Oracle Cloud**.
 - Fase da lua: pacote **solaris/php-moon-phase** (cálculo local, sem API).
