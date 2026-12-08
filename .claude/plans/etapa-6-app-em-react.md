@@ -384,7 +384,7 @@ cronograma.
 - [x] 4. MoonPhase — confirmada em 2026-12-08
 - [x] 5. Vitest e Testing Library — confirmada em 2026-12-08
 - [x] 6. CloudCover — confirmada em 2026-12-08
-- [ ] 7. Seletor de local
+- [x] 7. Seletor de local — confirmada em 2026-12-08
 - [ ] 8. Fechar a "Céu agora"
 - [ ] 9. Deixar bom no celular
 - [ ] 10. Documentação mais clara

@@ -126,7 +126,7 @@ export default function ScoreCard({ score }) {
   `{cloudCover !== null && <CloudCover cloudCover={cloudCover} />}`. O componente recebe sempre um
   número e não precisa saber da falha do Open-Meteo.
 
-### Retorno antecipado e `defaultValue`
+### Retorno antecipado
 
 ```jsx
 if (locations.length === 0) {
@@ -137,11 +137,34 @@ if (locations.length === 0) {
 - **Retorno antecipado:** o componente é uma função, então um `if` com `return` cedo desenha o
   estado vazio e pula o resto, como um *guard clause* no PHP. Evita um `&&` gigante em volta da
   página toda.
-- **`<select defaultValue={location.id}>`:** **não controlado**. O React só define o valor
-  inicial; depois, quem guarda a escolha é o próprio `<select>` do navegador, sem `useState` nem
-  `onChange`. Serve porque o formulário é um `GET` comum, que recarrega a página.
 - **`{' '}`:** o JSX apaga espaços entre uma linha de texto e a tag da linha seguinte. O `{' '}`
   devolve o espaço antes do link "Cadastrar um local".
+
+### Seletor de local: `LocationPicker`
+
+```jsx
+function changeLocation(event) {
+    router.get(skyUrl, { location: event.target.value }, { preserveScroll: true });
+}
+
+<select defaultValue={selectedId} onChange={changeLocation}>...</select>
+```
+
+- **Não controlado (`defaultValue`):** o React só define o valor inicial. Depois, quem guarda a
+  escolha é o próprio `<select>` do navegador, sem `useState`. Controlado pela prop
+  (`value={selectedId}`), ele voltaria por um instante ao local antigo até a resposta chegar.
+- **`onChange`:** roda a cada troca. O `event.target.value` é o `value` da `<option>` escolhida,
+  como `$_GET['location']`: chega como **texto** ("3"), não número.
+- **`router.get(url, dados, opções)`:** uma visita Inertia por código. Os dados viram query
+  string (`/sky?location=3`), a resposta vem em JSON e só a página troca. A URL muda e entra no
+  histórico, então o botão voltar funciona. `preserveScroll: true` mantém a rolagem onde estava.
+- **O local mora na URL:** a página não tem `useState`. O servidor lê `?location=` e manda as
+  props; o seletor só pede a visita.
+- **`key={location.id}` na página:** `<LocationPicker key={location.id} ... />`. Ao voltar no
+  histórico, o Inertia troca as props, mas o React reaproveita o `<select>` e o `defaultValue` não
+  vale de novo: ele mostraria o local errado. Um `key` que muda faz o React jogar o componente
+  fora e montar outro, com o `defaultValue` novo. É o mesmo `key` do `map`, usado aqui para
+  "recomeçar do zero quando o local mudar".
 
 ### Equivalentes do Blade
 
