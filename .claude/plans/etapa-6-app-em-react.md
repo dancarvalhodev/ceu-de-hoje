@@ -382,8 +382,8 @@ cronograma.
 
 - [x] 1. Layout e menu em React — confirmada em 2026-12-08 (commit c6ec255)
 - [x] 2a. Home, login e registro — confirmada em 2026-12-08
-- [ ] 2b. Lista e exclusão de locais — entregue, aguardando conferência
-- [ ] 3. "Céu agora" em Inertia e o ScoreCard
+- [x] 2b. Lista e exclusão de locais — confirmada em 2026-12-08
+- [x] 3. "Céu agora" em Inertia e o ScoreCard — confirmada em 2026-12-08
 - [ ] 4. MoonPhase
 - [ ] 5. Vitest e Testing Library
 - [ ] 6. CloudCover

@@ -67,8 +67,8 @@ export default function Layout({ children }) {
   recarregar. Com `method="post" as="button"`, vira um botão que envia `POST`, com CSRF: é o
   "Sair".
 - **Pegadinha:** `<Link>` só para páginas Inertia. Para uma tela Blade, use `<a>` comum. Senão,
-  o Inertia recebe HTML e o mostra numa janela modal. Hoje só "Céu agora" continua `<a>`, até a
-  tela virar React.
+  o Inertia recebe HTML e o mostra numa janela modal. Desde a etapa 3 da etapa 6, todas as telas
+  são React e todo link do menu é `<Link>`.
 
 ### Ação sem formulário: `router`
 
@@ -101,6 +101,39 @@ function destroy(location) {
 
 É o `@if ($locations->isEmpty()) ... @else ... @endif` do Blade, escrito como dois `&&`: leia o
 `&&` como "então". O `key={location.id}` no `<li>` usa o id do banco, que é único e não muda.
+
+### Componente de apresentação: `ScoreCard`
+
+```jsx
+export default function ScoreCard({ score }) {
+    const formattedScore = score.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return <p>{formattedScore}</p>;
+}
+```
+
+- **Só desenha o que recebe:** sem estado, sem buscar dados, sem saber de onde veio a nota. É
+  como um componente Blade anônimo (`<x-score-card :score="$score" />`) que só formata.
+- **`toLocaleString('pt-BR', ...)`** é o `number_format($score, 1, ',', '')` do PHP: vírgula
+  decimal e sempre uma casa ("5,0", "7,3").
+- **O servidor manda o número cru** (`5`), e o componente decide como mostrar. Assim o mesmo dado
+  serve para formatar, comparar ou testar.
+
+### Retorno antecipado e `defaultValue`
+
+```jsx
+if (locations.length === 0) {
+    return <p>Você ainda não cadastrou...</p>;
+}
+```
+
+- **Retorno antecipado:** o componente é uma função, então um `if` com `return` cedo desenha o
+  estado vazio e pula o resto, como um *guard clause* no PHP. Evita um `&&` gigante em volta da
+  página toda.
+- **`<select defaultValue={location.id}>`:** **não controlado**. O React só define o valor
+  inicial; depois, quem guarda a escolha é o próprio `<select>` do navegador, sem `useState` nem
+  `onChange`. Serve porque o formulário é um `GET` comum, que recarrega a página.
+- **`{' '}`:** o JSX apaga espaços entre uma linha de texto e a tag da linha seguinte. O `{' '}`
+  devolve o espaço antes do link "Cadastrar um local".
 
 ### Equivalentes do Blade
 

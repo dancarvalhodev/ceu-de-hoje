@@ -25,9 +25,11 @@ Uma **cozinha de restaurante com dois modos**:
 ## Como funciona aqui
 
 - **Entradas** (o `input` do `vite.config.js`):
-  - `resources/css/app.css`, com o Tailwind 4, carregado em todas as páginas pelo `<x-layout>`;
-  - `resources/js/app.jsx`, que liga o React pelo Inertia (`inertia.md`) e é carregado só pela
-    view raiz `app.blade.php`, no slot `head` do layout. As telas Blade não baixam o React.
+  - `resources/css/app.css`, com o Tailwind 4;
+  - `resources/js/app.jsx`, que liga o React pelo Inertia (`inertia.md`).
+
+  Os dois são carregados pelo `@vite` da view raiz `app.blade.php`, a única view de tela que
+  sobrou. O e-mail do alerta não usa o Vite.
 - **Plugins:**
   - `laravel()`: integra com o Blade;
   - `tailwindcss()`: gera o CSS;

@@ -23,7 +23,7 @@ Versão usada: **v3** (`inertiajs/inertia-laravel` 3.x, `@inertiajs/react` 3.x, 
   **molde** que deve ser usado (`'Locations/Create'`). O navegador tem os moldes, que são os
   componentes React, e monta a página com eles.
 - **Na primeira visita,** o navegador ainda não tem nada. Então o servidor manda também a capa
-  (a view raiz, com o nosso menu Blade) e a caixa de moldes (o JS do React).
+  (a view raiz `app.blade.php`) e a caixa de moldes (o JS do React, com o menu).
 
 O controller continua sendo quem preenche a ficha. Ele só deixou de imprimir.
 

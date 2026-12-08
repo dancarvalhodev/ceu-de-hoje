@@ -51,10 +51,19 @@ Arredondada a uma casa decimal.
 - **Qual local:** sem `?location=`, o primeiro em ordem alfabética. Com ele,
   `$request->user()->locations()->findOrFail($id)` busca **só entre os locais do usuário**: id de
   outro usuário não é encontrado e vira 404, sem precisar da Policy.
-- **Sem locais:** a view mostra um aviso com link para cadastrar, e nada é pedido à API.
+- **Página React** (etapa 6): o controller devolve `Inertia::render('Sky')` com números crus:
+  - `locations` (`id` e `name`, para o seletor) e `location` (o escolhido);
+  - `score`, `cloudCover` e `moon` (`name` e `illumination` de 0 a 1);
+  - `skyUrl` e `createLocationUrl`.
+
+  A `Pages/Sky.jsx` formata na hora de desenhar: o `ScoreCard` mostra "7,3" com
+  `toLocaleString('pt-BR')`, e a lua vira "63% iluminada" (`react.md`).
+- **Sem locais:** só `locations` vazio e as URLs; a página mostra um aviso com link para
+  cadastrar, e nada é pedido à API.
 - **Open-Meteo fora do ar:** o controller faz `catch (HttpClientException)`, a classe-mãe de
-  `RequestException` (erro HTTP, via `->throw()`) e de `ConnectionException` (sem conexão). A
-  tela mostra "Previsão indisponível agora…" em vez de erro 500, e a lua continua aparecendo.
+  `RequestException` (erro HTTP, via `->throw()`) e de `ConnectionException` (sem conexão).
+  `score` e `cloudCover` chegam `null`; a página mostra "Previsão indisponível agora…" no lugar
+  do `ScoreCard`, esconde as nuvens, e a lua continua aparecendo.
   A falha vai para o log com `Log::warning('Open-Meteo unavailable', [...])` (canal do
   `LOG_CHANNEL`, [docs](https://laravel.com/docs/13.x/logging)). Não é `error_log()`, que pula os
   canais do Laravel, nem `report()`, que trata como erro inesperado: aqui a falha é esperada.

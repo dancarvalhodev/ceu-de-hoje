@@ -42,8 +42,7 @@ de volta quem já entrou e tenta se cadastrar de novo.
 - **Logout:** `Auth::logout()`, `session()->invalidate()` (apaga a sessão) e
   `regenerateToken()` (novo token CSRF). É `POST`, para que um link externo não derrube a sessão
   de ninguém.
-- **O menu** depende de `auth.user` (`share()`, `inertia.md`) no `Layout.jsx`, e de
-  `@guest` / `@auth` no `<x-layout>` das telas ainda em Blade.
+- **O menu** depende de `auth.user` (`share()`, `inertia.md`) no `Layout.jsx`.
 ## Pegadinhas
 
 - **Para onde os middlewares mandam:** o `auth` manda visitante para a rota de nome `login`, e o

@@ -2,22 +2,30 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Location;
 use App\Services\ForecastService;
 use App\Services\MoonPhase;
 use App\Services\SkyScore;
 use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class SkyController extends Controller
 {
-    public function __invoke(Request $request, ForecastService $forecast, MoonPhase $moonPhase, SkyScore $skyScore): View
+    public function __invoke(Request $request, ForecastService $forecast, MoonPhase $moonPhase, SkyScore $skyScore): Response
     {
         $locations = $request->user()->locations()->orderBy('name')->get();
 
+        $options = $locations->map(fn (Location $location) => $location->only('id', 'name'));
+
         if ($locations->isEmpty()) {
-            return view('sky', ['locations' => $locations]);
+            return Inertia::render('Sky', [
+                'locations' => $options,
+                'skyUrl' => route('sky'),
+                'createLocationUrl' => route('locations.create'),
+            ]);
         }
 
         $location = $locations->first();
@@ -34,20 +42,24 @@ class SkyController extends Controller
             $cloudCover = $forecast->currentCloudCover($location);
             $score = $skyScore->calculate($cloudCover, $moonIllumination);
         } catch (HttpClientException $exception) {
-            // The view shows "forecast unavailable"; nothing was cached, so the next visit retries.
+            // The page shows "forecast unavailable"; nothing was cached, so the next visit retries.
             Log::warning('Open-Meteo unavailable', [
                 'location_id' => $location->id,
                 'error' => $exception->getMessage(),
             ]);
         }
 
-        return view('sky', [
-            'locations' => $locations,
-            'location' => $location,
-            'cloudCover' => $cloudCover,
-            'moonName' => $moonPhase->name($now),
-            'moonIllumination' => $moonIllumination,
+        return Inertia::render('Sky', [
+            'locations' => $options,
+            'location' => $location->only('id', 'name'),
             'score' => $score,
+            'cloudCover' => $cloudCover,
+            'moon' => [
+                'name' => $moonPhase->name($now),
+                'illumination' => $moonIllumination,
+            ],
+            'skyUrl' => route('sky'),
+            'createLocationUrl' => route('locations.create'),
         ]);
     }
 }
