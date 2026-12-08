@@ -401,4 +401,4 @@ cronograma.
 - [x] 9. Deixar bom no celular — confirmada em 2026-12-08
 - [x] 10a. Documentação mais clara: React — confirmada em 2026-12-08
 - [x] 10b. Documentação mais clara: Laravel — confirmada em 2026-12-08
-- [ ] 10c. Documentação mais clara: infra
+- [x] 10c. Documentação mais clara: infra — confirmada em 2026-12-08
