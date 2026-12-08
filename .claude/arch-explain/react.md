@@ -117,6 +117,10 @@ export default function ScoreCard({ score }) {
   decimal e sempre uma casa ("5,0", "7,3").
 - **O servidor manda o número cru** (`5`), e o componente decide como mostrar. Assim o mesmo dado
   serve para formatar, comparar ou testar.
+- **`MoonPhase`** segue o mesmo molde, com duas props: `name` e `illumination` (0 a 1). O
+  `toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 0 })` multiplica por 100,
+  arredonda e põe o `%`: `0.634` vira "63%". Tem o mesmo nome da classe PHP
+  `App\Services\MoonPhase`, mas são mundos separados: a classe calcula, o componente desenha.
 
 ### Retorno antecipado e `defaultValue`
 

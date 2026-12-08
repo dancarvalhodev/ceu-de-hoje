@@ -384,7 +384,7 @@ cronograma.
 - [x] 2a. Home, login e registro — confirmada em 2026-12-08
 - [x] 2b. Lista e exclusão de locais — confirmada em 2026-12-08
 - [x] 3. "Céu agora" em Inertia e o ScoreCard — confirmada em 2026-12-08
-- [ ] 4. MoonPhase
+- [x] 4. MoonPhase — confirmada em 2026-12-08
 - [ ] 5. Vitest e Testing Library
 - [ ] 6. CloudCover
 - [ ] 7. Seletor de local

@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import MoonPhase from '../Components/MoonPhase';
 import ScoreCard from '../Components/ScoreCard';
 
 export default function Sky({ locations, location, score, cloudCover, moon, skyUrl, createLocationUrl }) {
@@ -57,11 +58,7 @@ export default function Sky({ locations, location, score, cloudCover, moon, skyU
                         <dd className="mt-1 text-2xl font-semibold">{cloudCover}%</dd>
                     </div>
                 )}
-                <div className="rounded border border-slate-800 p-4">
-                    <dt className="text-sm text-slate-400">Lua</dt>
-                    <dd className="mt-1 text-2xl font-semibold">{moon.name}</dd>
-                    <dd className="text-sm text-slate-400">{Math.round(moon.illumination * 100)}% iluminada</dd>
-                </div>
+                <MoonPhase name={moon.name} illumination={moon.illumination} />
             </dl>
         </>
     );
