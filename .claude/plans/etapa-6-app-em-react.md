@@ -169,10 +169,9 @@ local antigo até a resposta chegar.
       mesmo motivo da decisão 13: o destino, a lista de locais, ainda é Blade. Na 2b voltam ao
       redirect comum.
 
-### Decidir com o dev
-
-- **Antes da etapa 6:** o `CloudCover` mostra só a porcentagem ou também um texto derivado dela
-  ("Céu limpo", "Parcialmente nublado", "Nublado")? O texto exige escolher as faixas.
+15. **`CloudCover` só com a porcentagem (2026-12-08).** Sem texto derivado ("Céu limpo",
+    "Nublado"): a nota já diz se o céu está bom, e as faixas seriam escolha nossa. Se fizer falta,
+    entra no visual novo da etapa 8 do cronograma.
 
 ## Regras de sempre
 
@@ -300,11 +299,9 @@ local antigo até a resposta chegar.
 ### Sessão 6: CloudCover
 
 6. **`Components/CloudCover.jsx`.**
-   - Recebe `cloudCover` (0 a 100) e mostra a porcentagem, mais o texto, se o dev decidir
-     ("Decidir com o dev").
+   - Recebe `cloudCover` (0 a 100) e mostra só a porcentagem (decisão 15).
    - Sai da `Sky.jsx` o trecho escrito direto.
-   - **Teste:** `CloudCover.test.jsx` com 0, 100 e um valor do meio. Com o texto, também os
-     limites de cada faixa.
+   - **Teste:** `CloudCover.test.jsx` com 0, 100 e um valor do meio.
 
 ### Sessão 7: seletor de local
 
@@ -386,7 +383,7 @@ cronograma.
 - [x] 3. "Céu agora" em Inertia e o ScoreCard — confirmada em 2026-12-08
 - [x] 4. MoonPhase — confirmada em 2026-12-08
 - [x] 5. Vitest e Testing Library — confirmada em 2026-12-08
-- [ ] 6. CloudCover
+- [x] 6. CloudCover — confirmada em 2026-12-08
 - [ ] 7. Seletor de local
 - [ ] 8. Fechar a "Céu agora"
 - [ ] 9. Deixar bom no celular

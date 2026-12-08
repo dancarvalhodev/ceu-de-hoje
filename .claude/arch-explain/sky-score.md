@@ -57,7 +57,8 @@ Arredondada a uma casa decimal.
   - `skyUrl` e `createLocationUrl`.
 
   A `Pages/Sky.jsx` formata na hora de desenhar: o `ScoreCard` mostra "7,3" com
-  `toLocaleString('pt-BR')`, e o `MoonPhase` mostra a fase e "63% iluminada" (`react.md`).
+  `toLocaleString('pt-BR')`, o `CloudCover` mostra a porcentagem de nuvens e o `MoonPhase`, a
+  fase e "63% iluminada" (`react.md`). Os três têm testes no Vitest (`testing.md`).
 - **Sem locais:** só `locations` vazio e as URLs; a página mostra um aviso com link para
   cadastrar, e nada é pedido à API.
 - **Open-Meteo fora do ar:** o controller faz `catch (HttpClientException)`, a classe-mãe de

@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import CloudCover from '../Components/CloudCover';
 import MoonPhase from '../Components/MoonPhase';
 import ScoreCard from '../Components/ScoreCard';
 
@@ -52,12 +53,7 @@ export default function Sky({ locations, location, score, cloudCover, moon, skyU
             )}
 
             <dl className="mt-6 grid grid-cols-2 gap-4">
-                {cloudCover !== null && (
-                    <div className="rounded border border-slate-800 p-4">
-                        <dt className="text-sm text-slate-400">Nuvens agora</dt>
-                        <dd className="mt-1 text-2xl font-semibold">{cloudCover}%</dd>
-                    </div>
-                )}
+                {cloudCover !== null && <CloudCover cloudCover={cloudCover} />}
                 <MoonPhase name={moon.name} illumination={moon.illumination} />
             </dl>
         </>

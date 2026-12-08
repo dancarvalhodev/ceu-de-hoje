@@ -121,6 +121,10 @@ export default function ScoreCard({ score }) {
   `toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 0 })` multiplica por 100,
   arredonda e põe o `%`: `0.634` vira "63%". Tem o mesmo nome da classe PHP
   `App\Services\MoonPhase`, mas são mundos separados: a classe calcula, o componente desenha.
+- **`CloudCover`** recebe `cloudCover` (0 a 100, já em porcentagem) e mostra "63%", sem texto
+  derivado (decisão 15 do plano da etapa 6). A página só o desenha quando a previsão chegou:
+  `{cloudCover !== null && <CloudCover cloudCover={cloudCover} />}`. O componente recebe sempre um
+  número e não precisa saber da falha do Open-Meteo.
 
 ### Retorno antecipado e `defaultValue`
 
