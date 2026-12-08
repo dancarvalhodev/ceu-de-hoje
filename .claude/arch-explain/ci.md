@@ -5,8 +5,11 @@
 A cada push e pull request, o GitHub roda `.github/workflows/ci.yml`, com dois jobs em paralelo:
 
 - `tests`: Pint, Larastan e Pest, em passos separados;
-- `assets`: `npm ci` e `npm run build`, para que um JSX quebrado não chegue ao deploy. O Larastan é o PHPStan com as regras do Laravel (entende facades, models e
-relações). Configuração em `phpstan.neon`, nível 5.
+- `assets`: `npm ci`, `npm test` (Vitest) e `npm run build`, para que um componente quebrado ou
+  um JSX que não compila não chegue ao deploy.
+
+O Larastan é o PHPStan com as regras do Laravel (entende facades, models e relações).
+Configuração em `phpstan.neon`, nível 5.
 
 ## Analogia
 
@@ -36,7 +39,8 @@ antes de seguir. Se uma reprova, o GitHub mostra qual e o resto do lote fica par
 - **Erro do Larastan sobre propriedade de model** (`$user->name` "não existe") se resolve com
   PHPDoc `@property` no model, não baixando o nível.
 - **Passo `Pint` falhou no CI?** `just cs-fix` corrige e você commita o resultado.
-- **Job `assets` falhou?** Rode `just npm run build` local: o erro de JSX aparece igual.
+- **Job `assets` falhou?** Rode `just npm test` e `just npm run build` local: o erro aparece
+  igual.
 - **`npm ci` falhou com "lock file out of sync"?** O `package.json` mudou sem o
   `package-lock.json`. Rode `just npm install` e commite os dois.
 - **Passa no Mac e falha no CI:** desconfie de maiúsculas e minúsculas em nomes de arquivo. O

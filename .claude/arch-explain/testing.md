@@ -1,4 +1,4 @@
-# Testes (Pest)
+# Testes (Pest e Vitest)
 
 ## O que é
 
@@ -45,11 +45,40 @@ $response->assertInertia(fn (Assert $page) => $page
   `resources/js/Pages/Locations/Edit.jsx` existe. O caminho procurado vem do
   `config/inertia.php`.
 - **`where('location.name', ...)`** entra no array das props com notação de ponto.
-- **Para simular um envio feito pelo React**, use `withHeader('X-Inertia', 'true')`. Com ele, o
-  `Inertia::location()` responde `409` e o cabeçalho `X-Inertia-Location`; sem ele, responde o
-  redirect comum. O `LocationTest` testa os dois casos.
-- **O que acontece no navegador** (o botão de localização, o fuso detectado) não é coberto pelo
-  Pest. Isso foi conferido à mão na etapa 5; testes de componente (Vitest) ficam para a etapa 6.
+- **Para simular um envio feito pelo React**, use `withHeader('X-Inertia', 'true')`, como nos
+  testes de redirect do `LocationTest`.
+- **O que acontece no navegador** não é coberto pelo Pest. O que os componentes desenham fica com
+  o Vitest (abaixo).
+
+### Componentes React (Vitest)
+
+[Vitest](https://vitest.dev) é o "Pest do JavaScript": roda testes em Node, com `test()` e
+`expect()`. A [Testing Library](https://testing-library.com/docs/react-testing-library/intro)
+desenha o componente num navegador de mentira (o **jsdom**) e procura o texto como o usuário o
+veria.
+
+```jsx
+test.each([
+    [5, '5,0'],
+    [7.3, '7,3'],
+])('shows %s as %s', (score, expected) => {
+    render(<ScoreCard score={score} />);
+
+    expect(screen.getByText(expected)).toBeInTheDocument();
+});
+```
+
+- **Pest × Vitest:** o Pest confere o que o servidor manda (`assertInertia`, props); o Vitest
+  confere o que o componente desenha com essas props ("5,0", "63% iluminada").
+- **`test.each`** é o `->with([...])` (dataset) do Pest: o mesmo teste para cada linha.
+- **`render()`** desenha o componente; **`screen.getByText()`** acha o elemento pelo texto e
+  falha se não achar. **`toBeInTheDocument()`** vem do `jest-dom`, carregado no setup.
+- **Teste ao lado do componente:** `Components/ScoreCard.jsx` e `Components/ScoreCard.test.jsx`.
+- **Configuração:** a seção `test` do `vite.config.js` (`environment: 'jsdom'`, só os
+  `resources/js/**/*.test.jsx`) e o `resources/js/test-setup.js`, que carrega o `jest-dom` e
+  desmonta o componente depois de cada teste (`cleanup()`).
+- **Pacotes** (só de desenvolvimento): `vitest`, `@testing-library/react`,
+  `@testing-library/jest-dom` e `jsdom`.
 
 ## Pegadinhas
 
@@ -57,6 +86,8 @@ $response->assertInertia(fn (Assert $page) => $page
   confira ali.
 - **SQLite não é MySQL.** Diferenças pequenas (tipos, `ALTER`) podem aparecer; até aqui não
   importam para o CRUD do projeto.
+- **`getByText` com dois elementos iguais na tela falha** ("Found multiple elements"). Se isso
+  aparecer entre testes, o `cleanup()` do setup não rodou.
 
 ## Ideias em aberto (não decididas)
 
@@ -68,6 +99,7 @@ $response->assertInertia(fn (Assert $page) => $page
 ```bash
 just test                   # tudo
 just test "returns a"       # só os testes cujo nome contém o filtro
+just npm test               # Vitest: testes dos componentes React
 just artisan make:test LocationTest --pest           # feature test
 just artisan make:test SkyScoreTest --unit --pest  # unit test
 ```
