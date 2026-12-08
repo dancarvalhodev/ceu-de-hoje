@@ -2,168 +2,173 @@
 
 ## O que é
 
-[Inertia](https://inertiajs.com/docs/v3) liga o Laravel ao React **sem API**. O controller continua
-igual: rota, Form Request, Policy, sessão e redirect. Muda só a resposta: em vez de
-`view('locations.create', [...])`, ele devolve `Inertia::render('Locations/Create', [...])`, ou
-seja, o nome de um componente React e os dados que ele precisa (as **props**). Quem desenha a
-tela é o React, no navegador.
+[Inertia](https://inertiajs.com/docs/v3) liga o Laravel ao React **sem API**.
 
-No Laminas, o controller devolve um `ViewModel` com variáveis e um template `.phtml`. Aqui a ideia
-é a mesma, mas o "template" é um componente `.jsx`, e as variáveis chegam a ele como props.
+- O controller continua igual: rota, Form Request, Policy, sessão e redirect.
+- Muda só a resposta. Em vez de `view('sky', [...])`, ele devolve `Inertia::render('Sky', [...])`:
+  o nome de um componente React e os dados dele (as **props**).
+- Quem desenha a tela é o React, no navegador (`react.md`).
 
-Versão usada: **v3** (`inertiajs/inertia-laravel` 3.x, `@inertiajs/react` 3.x, React 19).
+No Laminas, o controller devolve um `ViewModel` com variáveis e um template `.phtml`. Aqui é a
+mesma ideia: o template é um componente `.jsx`, e as variáveis chegam como props.
+
+Versão: **v3** (`inertiajs/inertia-laravel` 3.x, `@inertiajs/react` 3.x).
 
 ## Analogia
 
 **Folheto impresso × ficha preenchida.**
 
-- **Com Blade,** o servidor é uma gráfica: monta e imprime a página inteira (o HTML) e a entrega
-  pronta.
-- **Com Inertia,** o servidor manda uma **ficha preenchida** (as props, em JSON) com o nome do
-  **molde** que deve ser usado (`'Locations/Create'`). O navegador tem os moldes, que são os
-  componentes React, e monta a página com eles.
+- **Com Blade,** o servidor é uma gráfica. Imprime a página inteira (o HTML) e a entrega pronta.
+- **Com Inertia,** o servidor manda uma **ficha preenchida** (as props, em JSON) e o nome do
+  **molde** (`'Sky'`). O navegador já tem os moldes (os componentes React) e monta a página.
 - **Na primeira visita,** o navegador ainda não tem nada. Então o servidor manda também a capa
-  (a view raiz `app.blade.php`) e a caixa de moldes (o JS do React, com o menu).
+  (a view `app.blade.php`) e a caixa de moldes (o JS do React).
 
-O controller continua sendo quem preenche a ficha. Ele só deixou de imprimir.
+O controller continua preenchendo a ficha. Só deixou de imprimir.
 
 ## Como funciona aqui
 
 ### O caminho de uma página
 
 ```
-GET /locations/create
-  └─ LocationController::create()
-       └─ Inertia::render('Locations/Create', ['timezones' => [...], ...])
+GET /sky
+  └─ SkyController
+       └─ Inertia::render('Sky', ['score' => 5, ...])
 
-primeira visita (sem cabeçalho X-Inertia)
-  → HTML da view raiz resources/views/app.blade.php, com as props em JSON dentro do <x-inertia::app />
-  → o app.jsx lê o JSON e monta resources/js/Pages/Locations/Create.jsx
+primeira visita (sem o cabeçalho X-Inertia)
+  → HTML da view app.blade.php, com as props em JSON dentro dele
+  → o app.jsx lê o JSON e monta resources/js/Pages/Sky.jsx
 
-visitas feitas pelo Inertia (com X-Inertia: true)
+visitas seguintes (<Link>, router, useForm, com X-Inertia: true)
   → só o JSON { component, props, url, version }
+  → o React troca a página; o menu continua montado
 ```
 
-- **Nome do componente = caminho do arquivo.** `'Locations/Create'` vira
-  `resources/js/Pages/Locations/Create.jsx`. Quem faz essa busca é o plugin `@inertiajs/vite`, e
-  por isso o `app.jsx` só precisa de `createInertiaApp()` sem argumentos
-  ([client-side setup](https://inertiajs.com/docs/v3/installation/client-side-setup)).
-- **View raiz:** `resources/views/app.blade.php` (nome padrão `app`). É só a casca HTML:
-  - `<head>` com `@fonts`, `@viteReactRefresh`, `@vite` do CSS e do `app.jsx` e
-    `<x-inertia::head />`;
-  - `<body>` só com `<x-inertia::app />`.
+- **Nome do componente = caminho do arquivo.** `'Locations/Create'` é
+  `resources/js/Pages/Locations/Create.jsx`. Quem acha o arquivo é o plugin `@inertiajs/vite`.
+- **Maiúsculas importam.** `Locations/Create` não acha `locations/create.jsx`.
 
-  Desde a etapa 6, o menu e a faixa verde são React (`Components/Layout.jsx`), e não mais o
-  `<x-layout>` ([server-side setup](https://inertiajs.com/docs/v3/installation/server-side-setup)).
-- **Layout padrão:** o `app.jsx` chama `createInertiaApp({ layout: () => Layout })`, que embrulha
-  toda página no `Layout`. Ao navegar entre páginas Inertia, só o `children` troca; o menu
-  continua montado.
-- **Middleware `HandleInertiaRequests`** (gerado por `artisan inertia:middleware`, registrado no
-  grupo `web` em `bootstrap/app.php`). Ele:
-  - responde com HTML ou com JSON conforme o cabeçalho `X-Inertia`;
-  - compartilha com todas as páginas o que estiver no método `share()`
-    ([shared data](https://inertiajs.com/docs/v3/data-props/shared-data)). Aqui:
-    - `auth.user`, só com o `name`, ou `null`;
-    - `flash.status`, a faixa verde;
-    - `urls`, os links do menu.
+### A view raiz
 
-    É o `View::share()` do Inertia, e o React lê com `usePage().props`;
-  - entrega os erros de validação da sessão como a prop `errors`;
-  - calcula a versão dos assets (abaixo).
+`resources/views/app.blade.php` é a única view Blade de tela. É só a casca HTML:
+
+- no `<head>`: `@fonts`, `@viteReactRefresh`, `@vite` do CSS e do `app.jsx`, `<x-inertia::head />`;
+- no `<body>`: só `<x-inertia::app />`, onde o React monta a página.
+
+### O layout de todas as páginas
+
+O `app.jsx` chama `createInertiaApp({ layout: () => Layout })`. Toda página é embrulhada no
+`Components/Layout.jsx`, com o menu e a faixa verde. É como se toda view começasse com
+`<x-layout>`, sem precisar escrever. Ao navegar, só a página troca.
+
+### Dados de todas as páginas: `share()`
+
+O middleware `HandleInertiaRequests` tem um método `share()`. O que ele devolve chega a **toda**
+página ([shared data](https://inertiajs.com/docs/v3/data-props/shared-data)):
+
+- `auth.user`: só o `name`, ou `null` para visitante;
+- `flash.status`: a mensagem da faixa verde (`->with('status', ...)`);
+- `urls`: os links do menu, montados com `route()`.
+
+É o `View::share()` do Blade. No React, lê-se com `usePage().props` (`react.md`).
+
+O middleware também:
+
+- responde HTML ou JSON conforme o cabeçalho `X-Inertia`;
+- entrega os erros de validação como a prop `errors`;
+- calcula a versão dos assets (abaixo).
+
+Ele foi gerado com `just artisan inertia:middleware` e está no grupo `web` em `bootstrap/app.php`.
 
 ### Props
 
-- Tudo que o controller passa vira JSON e chega ao componente: `export default function
-  Create({ timezones, location })`.
-- **Passe só o necessário.** O model inteiro iria para o HTML da página, inclusive colunas que a
-  tela não usa. Por isso o controller usa `$location->only('name', 'latitude', ...)`.
-- **URLs também são props.** A regra do projeto é "URL só por `route()`", então o controller manda
-  `route('locations.store')` pronto (decisão 6). Pacotes como Wayfinder e Ziggy fazem isso no JS,
-  mas não entram nesta etapa.
+- **Tudo que vai nas props vira JSON público.** Fica no HTML da página.
+- **Mande só o necessário:** `$location->only('id', 'name')`, nunca o model inteiro. O model
+  levaria colunas que a tela não usa.
+- **Mande números crus.** O componente formata ("5,0", "63%").
+- **URLs também são props.** A regra é "URL só por `route()`", então o controller manda
+  `route('locations.store')` pronta. O JS nunca escreve uma URL à mão.
 
 ### Formulários e validação
 
-- O hook `useForm` do `@inertiajs/react` guarda os campos (`data`, `setData`), envia
-  (`submit(method, url)`, ou `post(url)` e `put(url)`) e devolve `errors` e `processing`. Mais
-  detalhes em `react.md`
-  ([forms](https://inertiajs.com/docs/v3/the-basics/forms)).
-- **O Form Request não muda.** Se a validação falha, ele redireciona de volta como sempre. O
-  Inertia segue o redirect, recebe a mesma página com a prop `errors`, e o `useForm` preenche
-  `errors.latitude` e os outros campos. É o que o `@error('latitude')` faz no Blade, só que sem
-  recarregar a página.
+- O `useForm` envia o formulário em segundo plano (`react.md`).
+- **O Form Request não muda.** Se a validação falha, ele redireciona de volta, como sempre.
+- O Inertia segue esse redirect e recebe a mesma página com a prop `errors`. O `useForm` põe as
+  mensagens em `errors.latitude` e nos outros campos.
+- É o `@error('latitude')` do Blade, sem recarregar a página.
 
 ### Redirect depois de salvar
 
 O `store` responde `redirect()->route('locations.index')->with('status', ...)`, como no Blade:
 
-1. O `useForm` envia `POST /locations` em segundo plano (XHR, como um `fetch()`), com o
-   cabeçalho `X-Inertia`.
-2. O `store` salva e responde o redirect. O flash é gravado na sessão.
-3. O XHR segue o redirect sozinho e pede `GET /locations`, ainda com `X-Inertia`.
-4. A lista é uma página Inertia e responde com a ficha (JSON). O `share()` lê o flash, e o
-   `Layout` mostra a faixa verde.
-5. O Inertia troca só o conteúdo e atualiza a URL. A página não recarrega.
+1. O `useForm` envia `POST /locations` em segundo plano, com o cabeçalho `X-Inertia`.
+2. O `store` salva e responde o redirect. O flash vai para a sessão.
+3. O navegador segue o redirect e pede `GET /locations`, ainda com `X-Inertia`.
+4. A lista responde com a ficha (JSON). O `share()` lê o flash, e o `Layout` mostra a faixa verde.
+5. O Inertia troca a página e atualiza a URL. Nada recarrega.
 
-O middleware também troca o `302` por `303` nos `PUT`, `PATCH` e `DELETE`, para que o navegador
-siga o redirect com `GET` e não repita o verbo.
+Nos `PUT`, `PATCH` e `DELETE`, o middleware troca o `302` por `303`. Assim o navegador segue o
+redirect com `GET`, e não repete o verbo.
 
-**Destino que não é Inertia.** Se o redirect cair numa tela Blade, o passo 4 devolve HTML, e o
-Inertia o mostra numa janela modal, como se fosse um erro. A saída é
-`Inertia::location($redirect)` ([redirects](https://inertiajs.com/docs/v3/the-basics/redirects)):
-responde **409** com o cabeçalho `X-Inertia-Location`, e o Inertia faz `window.location = ...`,
-abrindo a tela inteira. O projeto usou isso da etapa 5 até a 2b da etapa 6, enquanto a lista era
-Blade. Hoje nenhum controller precisa dele.
+### Visitas por código
+
+- `<Link>` para links e `router.get` / `router.delete` para ações (`react.md`).
+- Toda visita entra no histórico do navegador. O botão voltar funciona.
+- O estado que cabe na URL fica na URL. O local da "Céu agora" é `?location=3`, não um `useState`.
 
 ### Página sem controller: `Route::inertia()`
 
-`Route::inertia('/', 'Home')` é o `Route::view()` do Inertia: desenha uma página sem controller.
-Serve só para props fixas. **Não passe closure nas props** (`fn () => route(...)`): elas ficam nos
-`defaults` da rota, e o `route:cache` (que o `php artisan optimize` do deploy roda) não sabe
-serializar closure ali. Página que precisa de uma URL montada com `route()`, como o login, ganha
-um controller invocável (`LoginPageController`).
+- `Route::inertia('/', 'Home')` é o `Route::view()` do Inertia. Desenha uma página sem controller.
+- **Só serve para props fixas.** Não passe closure nas props (`fn () => route(...)`).
+- **Por quê:** a closure fica guardada na rota, e o `route:cache` do deploy (`php artisan
+  optimize`) não sabe guardar closure.
+- **Precisa de `route()`?** Use um controller invocável, como o `LoginPageController`.
 
 ### Versão dos assets
 
-O middleware calcula uma versão a partir do `public/build/manifest.json` e a envia em toda
-resposta. Depois de um deploy, a versão muda, e uma aba aberta com o JS antigo recebe **409** na
-próxima visita do Inertia e recarrega a página inteira. Isso não precisa de configuração.
+- O middleware calcula uma versão a partir do `public/build/manifest.json` e a manda em toda
+  resposta.
+- Depois de um deploy, a versão muda. Uma aba aberta com o JS antigo recebe **409** na próxima
+  visita e recarrega a página inteira.
+- Não precisa de configuração.
 
 ### Testes
 
-O `assertInertia` confere o componente e as props sem rodar o React
+O `assertInertia` confere o componente e as props, sem rodar o React
 ([testing](https://inertiajs.com/docs/v3/advanced/testing)):
 
 ```php
 $response->assertInertia(fn (Assert $page) => $page
-    ->component('Locations/Create')
-    ->where('location.timezone', 'America/Sao_Paulo')
+    ->component('Sky')
+    ->where('score', 5)
+    ->missing('location')
 );
 ```
 
-Por padrão, `testing.ensure_pages_exist` falha o teste se o arquivo `.jsx` do componente não
-existir. Ele confere o arquivo em `resources/js/Pages`, não o build, então o CI não precisa de
-Node para isso. O padrão do pacote é `js/pages`, em minúsculas. Por isso o `config/inertia.php`
-existe, só com a chave `pages` apontando para `js/Pages`: sem ele, o teste passaria no Mac (disco
-sem distinção de maiúsculas) e falharia no CI (Linux).
+- **O teste falha se o `.jsx` da página não existir.** Ele confere o arquivo em
+  `resources/js/Pages`, não o build. O CI não precisa de Node para isso.
+- **`config/inertia.php` existe só para uma chave:** `pages` aponta para `js/Pages`. O padrão do
+  pacote é `js/pages`, em minúsculas. Sem a chave, o teste passaria num disco que ignora
+  maiúsculas e falharia no CI, que roda em Linux.
 
 ## Pegadinhas
 
+- **Texto do React não aparece no `assertSee`.** O servidor só manda o JSON. Quem escreve o texto
+  é o React, no navegador. Teste as props com `assertInertia` e o texto com o Vitest.
+- **Tudo nas props é público.** Nada de senha, token ou model inteiro.
+- **Página em branco e erro no console:** o nome do componente não bate com o caminho do arquivo,
+  com diferença de maiúscula.
 - **HTML numa janela modal:** um `<Link>` ou um redirect levou o Inertia a algo que não é página
-  Inertia (uma tela Blade, um download). Use `<a>` no link, ou `Inertia::location()` no
-  controller. Desde a etapa 6 não há tela Blade, então hoje isso não acontece.
-- **Texto do React não aparece no `assertSee`.** O servidor só manda o JSON das props, e quem
-  escreve o texto do botão é o React, no navegador. Teste com `assertInertia`.
-- **Tudo nas props é público.** Vai no HTML da página. Nada de senha, token ou model inteiro.
-- **Página em branco e erro no console do navegador:** nome do componente diferente do caminho do
-  arquivo, com diferença de maiúscula e minúscula (`Pages/locations/create.jsx` ≠
-  `Locations/Create`).
-- **Sem o `just vite` rodando, mudou o JSX e nada aconteceu:** rode `just npm run build`.
+  Inertia, como um download. Use `<a>` comum no link, ou `Inertia::location($url)` no
+  controller, que faz o navegador abrir a URL inteira. Hoje todas as telas são Inertia, e nenhum
+  controller precisa disso.
+- **Mudou o JSX e nada aconteceu:** sem o `just vite` rodando, rode `just npm run build`.
 
 ## Comandos úteis
 
 ```bash
-just artisan inertia:middleware      # gera app/Http/Middleware/HandleInertiaRequests.php
+just artisan inertia:middleware      # gera o HandleInertiaRequests
 just vite                            # hot reload do React
 just npm run build                   # gera public/build
-just test LocationTest               # testes com assertInertia
+just test SkyTest                    # testes com assertInertia
 ```

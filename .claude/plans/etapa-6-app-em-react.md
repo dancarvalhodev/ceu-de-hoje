@@ -369,6 +369,13 @@ local antigo até a resposta chegar.
     Conferência: o dev lê `react.md` e `inertia.md` e diz se ficou claro. O que não ficar, a gente
     reescreve antes de fechar.
 
+    Dividida em três subetapas (decisão do dev em 2026-12-08):
+    - **10a. React:** `react.md`, `inertia.md`, `vite.md`, `geolocation.md` e o `README.md` da
+      pasta como índice.
+    - **10b. Laravel:** `auth.md`, `authorization.md`, `route-model-binding.md`, `locations.md`,
+      `sky-score.md`, `http-client.md`, `queues-and-mail.md` e `testing.md`.
+    - **10c. Infra:** `infra.md`, `just.md`, `ci.md` e `deploy.md`.
+
 Ao fim de cada etapa, o dev faz commit. Sem PR para a `master` até o fim da etapa 8 do
 cronograma.
 
@@ -392,4 +399,6 @@ cronograma.
 - [x] 7. Seletor de local — confirmada em 2026-12-08
 - [x] 8. Fechar a "Céu agora" — confirmada em 2026-12-08
 - [x] 9. Deixar bom no celular — confirmada em 2026-12-08
-- [ ] 10. Documentação mais clara
+- [x] 10a. Documentação mais clara: React — confirmada em 2026-12-08
+- [ ] 10b. Documentação mais clara: Laravel
+- [ ] 10c. Documentação mais clara: infra

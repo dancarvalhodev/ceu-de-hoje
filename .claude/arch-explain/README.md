@@ -1,7 +1,37 @@
 # Como funciona
 
-Um documento enxuto por assunto, criado quando uma etapa introduz o assunto. Formato de cada um
-(o mesmo do Wecker): o que é, analogia, como funciona aqui, pegadinhas e comandos úteis.
+Um documento curto por assunto. Todos seguem o mesmo formato: o que é, analogia, como funciona
+aqui, pegadinhas e comandos úteis.
 
-Assuntos previstos: `infra.md`, `just.md`, `vite.md`, `auth.md`, `validation.md`,
-`authorization.md`, `testing.md`, `ci.md`, `http-client.md`, `sky-score.md`, `geolocation.md`, `queues-and-mail.md`, `deploy.md`, `inertia.md`, `react.md`.
+Leia o do assunto antes de mexer nele.
+
+## React e telas
+
+| Assunto | Documento |
+|---|---|
+| Componentes, props, estado, eventos, formulários | `react.md` |
+| Como o Laravel entrega as páginas React (props, layout, redirect, testes) | `inertia.md` |
+| Build do CSS e do JS, Tailwind, celular primeiro | `vite.md` |
+| Botão "Usar minha localização" | `geolocation.md` |
+
+## Laravel
+
+| Assunto | Documento |
+|---|---|
+| Registro, login e logout | `auth.md` |
+| Quem pode editar o quê (Policy) | `authorization.md` |
+| `{location}` na rota virando model | `route-model-binding.md` |
+| Cadastro de locais | `locations.md` |
+| Nota de 0 a 10 e a tela "Céu agora" | `sky-score.md` |
+| Open-Meteo e cache | `http-client.md` |
+| Alerta por e-mail, fila e agendamento | `queues-and-mail.md` |
+| Pest e Vitest | `testing.md` |
+
+## Infraestrutura
+
+| Assunto | Documento |
+|---|---|
+| Containers (Caddy, PHP, MySQL, Redis, Mailpit) | `infra.md` |
+| Comandos do `justfile` | `just.md` |
+| GitHub Actions | `ci.md` |
+| Produção na Oracle Cloud | `deploy.md` |
