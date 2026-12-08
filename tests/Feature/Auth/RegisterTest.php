@@ -13,19 +13,6 @@ test('a guest opens the register page with the URL to send the form', function (
     );
 });
 
-test('a registration sent by Inertia leaves for the Blade list of locations', function () {
-    $response = $this->withHeader('X-Inertia', 'true')->post(route('register.store'), [
-        'name' => 'Ana Souza',
-        'email' => 'ana@example.com',
-        'password' => 'segredo123',
-        'password_confirmation' => 'segredo123',
-    ]);
-
-    $response->assertStatus(409);
-    $response->assertHeader('X-Inertia-Location', route('locations.index'));
-    $this->assertAuthenticated();
-});
-
 test('a visitor registers and is logged in', function () {
     $response = $this->post(route('register.store'), [
         'name' => 'Ana Souza',

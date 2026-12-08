@@ -9,18 +9,29 @@ use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class LocationController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $locations = $request->user()->locations()->orderBy('name')->get();
 
-        return view('locations.index', ['locations' => $locations]);
+        $items = $locations->map(fn (Location $location) => [
+            'id' => $location->id,
+            'name' => $location->name,
+            'latitude' => $location->latitude,
+            'longitude' => $location->longitude,
+            'timezone' => $location->timezone,
+            'editUrl' => route('locations.edit', $location),
+            'destroyUrl' => route('locations.destroy', $location),
+        ]);
+
+        return Inertia::render('Locations/Index', [
+            'locations' => $items,
+            'createUrl' => route('locations.create'),
+        ]);
     }
 
     public function create(): Response
@@ -37,13 +48,11 @@ class LocationController extends Controller
         ]);
     }
 
-    public function store(StoreLocationRequest $request): SymfonyResponse
+    public function store(StoreLocationRequest $request): RedirectResponse
     {
         $request->user()->locations()->create($request->validated());
 
-        $redirect = redirect()->route('locations.index')->with('status', 'Local cadastrado.');
-
-        return Inertia::location($redirect);
+        return redirect()->route('locations.index')->with('status', 'Local cadastrado.');
     }
 
     public function edit(Location $location): Response
@@ -57,15 +66,13 @@ class LocationController extends Controller
         ]);
     }
 
-    public function update(UpdateLocationRequest $request, Location $location): SymfonyResponse
+    public function update(UpdateLocationRequest $request, Location $location): RedirectResponse
     {
         Gate::authorize('update', $location);
 
         $location->update($request->validated());
 
-        $redirect = redirect()->route('locations.index')->with('status', 'Local atualizado.');
-
-        return Inertia::location($redirect);
+        return redirect()->route('locations.index')->with('status', 'Local atualizado.');
     }
 
     public function destroy(Location $location): RedirectResponse

@@ -92,55 +92,27 @@ visitas feitas pelo Inertia (com X-Inertia: true)
   `errors.latitude` e os outros campos. É o que o `@error('latitude')` faz no Blade, só que sem
   recarregar a página.
 
-### Sair de uma página React para uma tela Blade
+### Redirect depois de salvar
 
-É o que acontece ao clicar em "Cadastrar" no formulário React, porque a lista de locais
-continua em Blade. O login e o registro, também em React, caem na mesma lista e usam a mesma
-saída.
+O `store` responde `redirect()->route('locations.index')->with('status', ...)`, como no Blade:
 
-**O jeito antigo (Blade):** o navegador envia o formulário e troca a página inteira pela
-resposta. Se a resposta é um redirect para a lista, o navegador abre a lista. Tudo certo.
+1. O `useForm` envia `POST /locations` em segundo plano (XHR, como um `fetch()`), com o
+   cabeçalho `X-Inertia`.
+2. O `store` salva e responde o redirect. O flash é gravado na sessão.
+3. O XHR segue o redirect sozinho e pede `GET /locations`, ainda com `X-Inertia`.
+4. A lista é uma página Inertia e responde com a ficha (JSON). O `share()` lê o flash, e o
+   `Layout` mostra a faixa verde.
+5. O Inertia troca só o conteúdo e atualiza a URL. A página não recarrega.
 
-**Com o Inertia, a página não é trocada.** O `useForm` envia o formulário em segundo plano (XHR,
-como um `fetch()` do JS), a página continua na tela, e o Inertia espera receber **outra ficha**
-(JSON) para trocar só o conteúdo. Se o `store` continuar como está, acontece isto:
+O middleware também troca o `302` por `303` nos `PUT`, `PATCH` e `DELETE`, para que o navegador
+siga o redirect com `GET` e não repita o verbo.
 
-1. O `useForm` envia `POST /locations` em segundo plano, com o cabeçalho `X-Inertia`.
-2. O `store` salva e responde `redirect()->route('locations.index')`.
-3. O XHR segue o redirect sozinho e pede `GET /locations`.
-4. A lista é Blade e responde com a **página impressa** (HTML), não com uma ficha (JSON).
-5. O Inertia não sabe montar HTML e mostra a página numa janela modal por cima do formulário,
-   como se fosse um erro.
-
-**A saída é avisar o Inertia que o próximo destino não é uma página dele.** É o que faz o
-`Inertia::location(url)` ([redirects](https://inertiajs.com/docs/v3/the-basics/redirects)):
-
-1. O `store` salva e responde `Inertia::location($redirect)`, em que `$redirect` é o
-   `redirect()->route('locations.index')` de sempre.
-2. Como a requisição veio do Inertia, a resposta é **409** com o cabeçalho
-   `X-Inertia-Location: /locations`. Quer dizer: "isto não é comigo, vá até lá você mesmo".
-3. O Inertia faz `window.location = '/locations'`: o navegador abre a lista de verdade, como um
-   clique num link comum, e a página Blade aparece inteira, com o menu.
-
-Numa requisição sem o cabeçalho `X-Inertia`, como as dos testes atuais, o `Inertia::location()`
-devolve o próprio `$redirect`.
-
-**E a faixa verde?** O `->with('status', 'Local cadastrado.')` grava o flash na sessão no
-momento em que é chamado, então ele continua no `$redirect` antes de passar pelo
-`Inertia::location()`:
-
-```php
-$redirect = redirect()->route('locations.index')->with('status', 'Local cadastrado.');
-
-return Inertia::location($redirect);
-```
-
-O flash vale para a próxima requisição, que é a lista, e o `<x-layout>` mostra a faixa como
-sempre.
-
-**Até quando?** Isso só é preciso enquanto a lista for Blade. Quando ela virar React, o `store`,
-o `update`, o login e o registro voltam a usar um `redirect()` comum: o Inertia segue o redirect,
-recebe a ficha da lista e troca só o conteúdo. O logout já voltou, porque a home virou React.
+**Destino que não é Inertia.** Se o redirect cair numa tela Blade, o passo 4 devolve HTML, e o
+Inertia o mostra numa janela modal, como se fosse um erro. A saída é
+`Inertia::location($redirect)` ([redirects](https://inertiajs.com/docs/v3/the-basics/redirects)):
+responde **409** com o cabeçalho `X-Inertia-Location`, e o Inertia faz `window.location = ...`,
+abrindo a tela inteira. O projeto usou isso da etapa 5 até a 2b da etapa 6, enquanto a lista era
+Blade. Hoje nenhum controller precisa dele.
 
 ### Página sem controller: `Route::inertia()`
 
@@ -176,8 +148,8 @@ sem distinção de maiúsculas) e falharia no CI (Linux).
 
 ## Pegadinhas
 
-- **HTML numa janela modal depois de salvar:** um controller chamado pelo Inertia redirecionou
-  para uma tela Blade. Use `Inertia::location()`.
+- **HTML numa janela modal:** um `<Link>` ou um redirect levou o Inertia a uma tela Blade. Use
+  `<a>` no link, ou `Inertia::location()` no controller.
 - **Texto do React não aparece no `assertSee`.** O servidor só manda o JSON das props, e quem
   escreve o texto do botão é o React, no navegador. Teste com `assertInertia`.
 - **Tudo nas props é público.** Vai no HTML da página. Nada de senha, token ou model inteiro.

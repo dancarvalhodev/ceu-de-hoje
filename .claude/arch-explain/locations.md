@@ -39,8 +39,13 @@ lista junto.
   buscado por id; id inexistente dá 404 sozinho. Detalhes em `route-model-binding.md`.
 - **`$request->user()->locations()->create(...)`** grava já com o `user_id` do logado.
 - **`UpdateLocationRequest` herda do `StoreLocationRequest`:** mesmas regras e mensagens.
-- **Lista e exclusão em Blade; criar e editar em React** (etapa 5). O menu e a faixa verde
-  continuam no `<x-layout>` nas duas.
+- **Tudo em React:** criar e editar desde a etapa 5; lista e exclusão desde a etapa 6.
+- **Lista:** o `index` devolve `Inertia::render('Locations/Index')` com `createUrl` e, para cada
+  local, só `id`, `name`, `latitude`, `longitude`, `timezone`, `editUrl` e `destroyUrl`. O
+  `$locations->map(...)` monta esse array, porque o model inteiro iria para o HTML.
+- **Exclusão:** o botão "Excluir" chama `window.confirm()` e, se o usuário aceitar,
+  `router.delete(location.destroyUrl)` (`react.md`). O Inertia manda o `DELETE` de verdade, com
+  CSRF, sem o `@method('DELETE')`.
 - **Um formulário, duas páginas:** `create` e `edit` devolvem `Inertia::render('Locations/Create')`
   e `Inertia::render('Locations/Edit')`. As duas páginas usam o componente
   `resources/js/Components/LocationForm.jsx` (`react.md`). O controller manda como props:
@@ -52,14 +57,11 @@ lista junto.
     Wayfinder).
 - **Verbo:** o `LocationForm` recebe `method="post"` ou `method="put"` e envia com
   `submit(method, action)`. O `useForm` manda o `PUT` de verdade, sem o `@method('PUT')` do HTML.
-  A exclusão, que continua em Blade, ainda usa `@method('DELETE')`.
 - **Erros de validação:** o Form Request não mudou. Quando a validação falha, o Inertia entrega
   as mensagens ao `errors` do `useForm`, e o formulário as mostra embaixo de cada campo.
-- **Mensagem de sucesso:** `store` e `update` montam
-  `redirect()->route('locations.index')->with('status', ...)` (o flash é gravado na hora) e o
-  passam para `Inertia::location()`. Assim o navegador sai do React e abre a lista Blade inteira,
-  onde o `<x-layout>` mostra `session('status')`. Detalhes em `inertia.md`. O `destroy` continua
-  com o `redirect()->with()` de sempre.
+- **Mensagem de sucesso:** `store`, `update` e `destroy` respondem
+  `redirect()->route('locations.index')->with('status', ...)`. O Inertia segue o redirect, recebe
+  a lista e o `Layout` mostra a faixa verde, sem recarregar a página (`inertia.md`).
 
 ## Pegadinhas
 

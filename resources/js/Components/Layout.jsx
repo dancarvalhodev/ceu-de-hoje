@@ -20,7 +20,7 @@ export default function Layout({ children }) {
                         {auth.user !== null && (
                             <>
                                 <a href={urls.sky} className="hover:underline">Céu agora</a>
-                                <a href={urls.locations} className="hover:underline">Meus locais</a>
+                                <Link href={urls.locations} className="hover:underline">Meus locais</Link>
                                 <Link href={urls.logout} method="post" as="button" className="hover:underline">
                                     Sair
                                 </Link>

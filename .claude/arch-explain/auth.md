@@ -44,9 +44,6 @@ de volta quem já entrou e tenta se cadastrar de novo.
   de ninguém.
 - **O menu** depende de `auth.user` (`share()`, `inertia.md`) no `Layout.jsx`, e de
   `@guest` / `@auth` no `<x-layout>` das telas ainda em Blade.
-- **Até a etapa 2b**, login e registro respondem com `Inertia::location()`, porque o destino (a
-  lista de locais) ainda é Blade (`inertia.md`).
-
 ## Pegadinhas
 
 - **Para onde os middlewares mandam:** o `auth` manda visitante para a rota de nome `login`, e o

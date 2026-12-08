@@ -55,9 +55,46 @@ test('the list shows only the logged in user locations', function () {
 
     $response = $this->actingAs($user)->get(route('locations.index'));
 
-    $response->assertOk();
-    $response->assertSee('Meu quintal');
-    $response->assertDontSee('Quintal do vizinho');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Locations/Index')
+        ->has('locations', 1)
+        ->where('locations.0.name', 'Meu quintal')
+        ->where('createUrl', route('locations.create'))
+    );
+});
+
+test('each location in the list comes with its edit and delete URLs', function () {
+    $location = Location::factory()->create([
+        'name' => 'Sítio em Cunha',
+        'latitude' => -23.074,
+        'longitude' => -44.959,
+        'timezone' => 'America/Sao_Paulo',
+    ]);
+
+    $response = $this->actingAs($location->user)->get(route('locations.index'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('locations.0', [
+            'id' => $location->id,
+            'name' => 'Sítio em Cunha',
+            'latitude' => -23.074,
+            'longitude' => -44.959,
+            'timezone' => 'America/Sao_Paulo',
+            'editUrl' => route('locations.edit', $location),
+            'destroyUrl' => route('locations.destroy', $location),
+        ])
+    );
+});
+
+test('a user without locations gets an empty list', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->get(route('locations.index'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Locations/Index')
+        ->has('locations', 0)
+    );
 });
 
 test('the owner edits and deletes their location', function () {
@@ -132,7 +169,7 @@ test('the edit page renders the React form with the location values', function (
     );
 });
 
-test('a store sent by Inertia leaves for the Blade list with the status message', function () {
+test('a store sent by Inertia redirects to the list with the status message', function () {
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->withHeader('X-Inertia', 'true')->post(route('locations.store'), [
@@ -142,12 +179,11 @@ test('a store sent by Inertia leaves for the Blade list with the status message'
         'timezone' => 'America/Sao_Paulo',
     ]);
 
-    $response->assertStatus(409);
-    $response->assertHeader('X-Inertia-Location', route('locations.index'));
+    $response->assertRedirect(route('locations.index'));
     $response->assertSessionHas('status', 'Local cadastrado.');
 });
 
-test('an update sent by Inertia leaves for the Blade list with the status message', function () {
+test('an update sent by Inertia redirects to the list with the status message', function () {
     $location = Location::factory()->create();
 
     $response = $this->actingAs($location->user)->withHeader('X-Inertia', 'true')->put(route('locations.update', $location), [
@@ -157,9 +193,18 @@ test('an update sent by Inertia leaves for the Blade list with the status messag
         'timezone' => 'America/Manaus',
     ]);
 
-    $response->assertStatus(409);
-    $response->assertHeader('X-Inertia-Location', route('locations.index'));
+    $response->assertRedirect(route('locations.index'));
     $response->assertSessionHas('status', 'Local atualizado.');
+});
+
+test('a delete sent by Inertia redirects to the list with the status message', function () {
+    $location = Location::factory()->create();
+
+    $response = $this->actingAs($location->user)->withHeader('X-Inertia', 'true')->delete(route('locations.destroy', $location));
+
+    $response->assertRedirect(route('locations.index'));
+    $response->assertSessionHas('status', 'Local excluído.');
+    expect(Location::find($location->id))->toBeNull();
 });
 
 test('a visitor is sent to the login page', function () {

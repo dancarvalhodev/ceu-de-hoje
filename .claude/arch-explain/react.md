@@ -7,7 +7,7 @@ funções que recebem dados (as **props**) e devolvem o pedaço de tela que esse
 Quando um dado muda, o React chama a função de novo e atualiza só o que mudou no HTML.
 
 Neste projeto, o React entra pelo Inertia (`inertia.md`) e desenha o layout, a home, o login, o
-registro e o formulário de local. Versão: **React 19**, em **JSX** (sem TypeScript).
+registro e as telas de local. Versão: **React 19**, em **JSX** (sem TypeScript).
 
 ## Analogia
 
@@ -67,8 +67,40 @@ export default function Layout({ children }) {
   recarregar. Com `method="post" as="button"`, vira um botão que envia `POST`, com CSRF: é o
   "Sair".
 - **Pegadinha:** `<Link>` só para páginas Inertia. Para uma tela Blade, use `<a>` comum. Senão,
-  o Inertia recebe HTML e o mostra numa janela modal. Hoje: home, "Entrar" e "Criar conta" são
-  `<Link>`; "Céu agora" e "Meus locais" continuam `<a>` até virarem React.
+  o Inertia recebe HTML e o mostra numa janela modal. Hoje só "Céu agora" continua `<a>`, até a
+  tela virar React.
+
+### Ação sem formulário: `router`
+
+```jsx
+function destroy(location) {
+    if (!window.confirm('Excluir este local?')) {
+        return;
+    }
+
+    router.delete(location.destroyUrl);
+}
+
+<button type="button" onClick={() => destroy(location)}>Excluir</button>
+```
+
+- **`router`** (do `@inertiajs/react`) faz uma visita Inertia por código, sem `<Link>` nem
+  `useForm`: `router.get`, `router.post`, `router.delete`... É o que o `<form>` com
+  `@method('DELETE')` fazia no Blade, mas em segundo plano e com CSRF automático.
+- **`onClick={() => destroy(location)}`:** a arrow function embrulha a chamada para passar o
+  local daquela linha. Com `onClick={destroy(location)}`, ela rodaria ao desenhar, e não no clique.
+- **`window.confirm()`** é a caixa nativa do navegador; devolve `true` ou `false`. Cancelou? O
+  `return` sai antes do `router.delete`.
+
+### Lista vazia ou cheia
+
+```jsx
+{locations.length === 0 && <p>Você ainda não cadastrou...</p>}
+{locations.length > 0 && <ul>{locations.map(...)}</ul>}
+```
+
+É o `@if ($locations->isEmpty()) ... @else ... @endif` do Blade, escrito como dois `&&`: leia o
+`&&` como "então". O `key={location.id}` no `<li>` usa o id do banco, que é único e não muda.
 
 ### Equivalentes do Blade
 

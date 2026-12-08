@@ -161,7 +161,7 @@ local antigo até a resposta chegar.
     - Pelo mesmo motivo, o `LogoutController` responde `Inertia::location()` até a home virar
       React (2a), e depois volta ao redirect comum.
 
-14. **Login e registro na etapa 2a (2026-12-08, aplicada, aguardando o dev).**
+14. **Login e registro na etapa 2a (aprovada pelo dev em 2026-12-08).**
     - `/login` e `/register` com controllers invocáveis (`LoginPageController` e
       `RegisterPageController`), o plano B da 2a. Uma closure nas props do `Route::inertia()`
       fica nos `defaults` da rota e quebra o `route:cache` do `php artisan optimize` no deploy.
@@ -381,8 +381,8 @@ cronograma.
 ## Progresso
 
 - [x] 1. Layout e menu em React — confirmada em 2026-12-08 (commit c6ec255)
-- [ ] 2a. Home, login e registro — entregue, aguardando conferência
-- [ ] 2b. Lista e exclusão de locais
+- [x] 2a. Home, login e registro — confirmada em 2026-12-08
+- [ ] 2b. Lista e exclusão de locais — entregue, aguardando conferência
 - [ ] 3. "Céu agora" em Inertia e o ScoreCard
 - [ ] 4. MoonPhase
 - [ ] 5. Vitest e Testing Library
