@@ -114,7 +114,7 @@ const { result } = renderHook(() => useVisiblePlanets(-23.55, -46.63));
 - **`renderHook()`** roda o hook dentro de um componente de mentira. Hook não pode ser chamado
   solto, fora de um componente. O valor devolvido fica em `result.current`.
 - **Valores de referência com tolerância.** `lib/visiblePlanets.test.js` compara o resultado com o
-  JPL Horizons da NASA, aceitando uma diferença pequena (2 minutos, 0,5°). Duas fontes nunca dão
+  JPL Horizons da NASA, aceitando uma diferença pequena (0,5° na altura). Duas fontes nunca dão
   o mesmo número até a última casa.
 
 ### Configuração do Vitest

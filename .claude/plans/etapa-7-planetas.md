@@ -1,15 +1,18 @@
 # Plano: etapa 7 do cronograma — planetas visíveis
 
-Plano escrito em 2026-12-09, com as decisões do dev tomadas no mesmo dia.
+Plano escrito em 2026-12-09, com as decisões do dev tomadas no mesmo dia. Revisto no mesmo dia,
+durante a etapa 2: a lista passou de "noite de hoje" para "céu de agora" (decisões 1, 2 e 4).
 
 ## Objetivo
 
-Mostrar na tela "Céu agora" os planetas visíveis na noite de hoje, com a janela de horário de
-cada um. O cálculo roda no navegador com a astronomy-engine, dentro do hook `useVisiblePlanets`.
+Mostrar na tela "Céu agora" os planetas que estão no céu agora, como vê-los (a olho nu ou com
+telescópio) e até que horas cada um continua visível. O cálculo roda no navegador com a
+astronomy-engine, dentro do hook `useVisiblePlanets`.
 
 Pronto quando:
-- a "Céu agora" lista os planetas que ficam a 10° ou mais acima do horizonte durante a noite de
-  hoje, com a janela de cada um no fuso do local;
+- a "Céu agora" lista os planetas que estão a 10° ou mais acima do horizonte agora, a qualquer
+  hora do dia;
+- cada planeta diz "a olho nu" ou "com telescópio" e "visível até HH:MM", no fuso do local;
 - trocar de local pelo seletor recalcula a lista;
 - o cálculo tem testes no Vitest, com datas e locais fixos comparados a valores de referência;
 - Pint, Larastan, Pest e Vitest verdes.
@@ -21,7 +24,7 @@ Sessões do cronograma:
 | 1. Estudar a astronomy-engine | 1h | 1 |
 | 2. Hook `useVisiblePlanets` | 1h30 | 2 |
 | 3. Lista de planetas no painel | 1h | 3 |
-| 4. Janela de horário de cada planeta | 1h | 4 |
+| 4. Até que horas cada planeta fica visível | 1h | 4 |
 | 5. Ajustes e testes | 1h | 5 |
 
 ## Ponto de partida
@@ -47,7 +50,7 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 ├─ LocationPicker
 ├─ aviso ou ScoreCard
 ├─ CloudCover + MoonPhase
-└─ PlanetList               "Planetas hoje à noite"     ← planets, timezone
+└─ PlanetList               "Planetas no céu agora"     ← planets, timezone
 ```
 
 - **A página chama o hook, e o `PlanetList` só desenha** (decisão 6). O componente recebe um
@@ -58,25 +61,24 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 
 ## O cálculo
 
-- **Noite de hoje:** do pôr ao nascer do sol (decisão 2).
-  - De dia: do próximo pôr do sol ao nascer seguinte.
-  - De madrugada, com o sol abaixo do horizonte: do pôr de ontem ao nascer de hoje.
 - **Planetas:** os sete além da Terra: Mercúrio, Vênus, Marte, Júpiter, Saturno, Urano e
   Netuno (decisão 3).
-- **Visível:** altura de 10° ou mais, com a correção de refração da atmosfera.
-- **Janela:** um laço percorre a noite de 10 em 10 minutos e guarda o primeiro e o último
-  instante em que o planeta está a 10° ou mais (decisão 4). Um planeta sem nenhum instante assim
-  fica fora da lista.
-- **Resultado:** `[{ body: 'Jupiter', name: 'Júpiter', start: Date, end: Date }]`, em ordem de
-  `start`. A função devolve `Date`. Quem formata a hora é o componente, no fuso do local, como os
-  números da etapa 6.
+- **No céu agora:** altura de 10° ou mais neste instante, com a correção de refração da
+  atmosfera (decisão 1).
+- **Como ver** (decisão 12): com o sol abaixo do horizonte, Mercúrio a Saturno são "a olho nu".
+  De dia, todos são "com telescópio". Urano e Netuno são sempre "com telescópio".
+- **Visível até** (etapa 4, decisão 4): um laço avança de 10 em 10 minutos a partir de agora e
+  guarda o primeiro instante em que o planeta cai abaixo de 10°.
+- **Resultado:** `[{ body: 'Jupiter', name: 'Júpiter', altitude: 43.4, nakedEye: true }]`, e na
+  etapa 4 também `visibleUntil: Date`. A função devolve `Date`. Quem formata a hora é o
+  componente, no fuso do local, como os números da etapa 6.
 
 ## Versões
 
 - **Nova dependência:** `astronomy-engine` **2.1.19**, a última no npm (publicada em dez/2023),
   com licença MIT e sem dependências. O pacote ocupa 1,8 MB descompactado, mas isso inclui as
-  versões CommonJS, ESM, browser e os tipos. O peso real no bundle é medido no build da etapa 2
-  e anotado no `planets.md`.
+  versões CommonJS, ESM, browser e os tipos. O peso real no bundle é medido no build da etapa 3,
+  quando a `Sky.jsx` passa a importar o hook, e anotado no `planets.md`.
 - **Recursos do React usados:** `useMemo`, o primeiro hook próprio do projeto. Nos testes, o
   `renderHook` da Testing Library e o `vi.setSystemTime` do Vitest.
 - **Do navegador:** `Intl.DateTimeFormat` com a opção `timeZone`, para formatar a hora no fuso
@@ -84,13 +86,17 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 
 ## Decisões do dev (2026-12-09)
 
-1. **Só a noite de hoje.** A lista mostra os planetas visíveis na noite de hoje, sem marcar quais
-   estão no céu agora.
-2. **Noite do pôr ao nascer do sol**, calculados para o local pela astronomy-engine.
+1. **O céu de agora, a qualquer hora** (revista durante a etapa 2). O app se chama "Céu de
+   Hoje", não "Noite de Hoje": a lista mostra os planetas que estão a 10° ou mais agora. De dia
+   eles são vistos com telescópio; de noite, a olho nu. Substitui "só a noite de hoje".
+2. **Sem cálculo de noite** (revista durante a etapa 2). Saem o pôr e o nascer do sol. Fica só a
+   altura do sol agora, para a decisão 12.
 3. **Todos os planetas, a partir de 10° de altura.** Urano e Netuno entram, mesmo sendo
    visíveis só com binóculo ou telescópio.
-4. **Janela de horário no lugar do "melhor horário"** ("das 19h40 às 23h10"). A sessão 4 do
-   cronograma entrega a janela, e o `PROJETO.md` é ajustado.
+4. **"Visível até HH:MM"** (revista durante a etapa 2): até que horas cada planeta continua a
+   10° ou mais. Escolhido no lugar do "ponto mais alto", que para metade dos planetas daria
+   "agora" e de dia cairia em pleno dia. O "melhor horário" pode entrar depois, a partir do mesmo
+   laço. Substitui a janela "das 19h40 às 23h10", e o `PROJETO.md` é ajustado.
 5. **Horários no fuso do local** (`timezone` do cadastro), não no fuso do navegador.
 6. **Função pura + `useMemo`:**
    - o cálculo fica em `visiblePlanets(latitude, longitude, date)`, uma função JS comum;
@@ -100,18 +106,22 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 7. **`Sky.jsx` chama o hook e o `PlanetList` desenha**, abaixo dos cards de nuvens e lua.
 8. **Herdadas da etapa 6:** visual mínimo (a etapa 8 aplica o visual novo), JSX sem TypeScript,
    URLs e dados como props, sem deploy e sem PR para a `master` até o fim da etapa 8.
+12. **"A olho nu" ou "com telescópio"** em cada planeta (decidida durante a etapa 2), pela regra
+    da seção "O cálculo". O sol "abaixo do horizonte" é a altura do centro dele, com refração,
+    menor que 0°.
 
 ### Propostas do plano (aprovadas pelo dev em 2026-12-09)
 
 9. **Valores de referência do JPL Horizons.** Os testes comparam o resultado com o serviço de
    efemérides da NASA (https://ssd.jpl.nasa.gov/horizons/), consultado na etapa 2 para São
-   Paulo (-23,55; -46,63), o mesmo ponto do `ForecastServiceTest`, em datas fixas. O link e a consulta ficam num comentário do teste.
-   Tolerâncias: 0,5° na altura e 10 minutos nas janelas, que é o passo do laço.
+   Paulo (-23,55; -46,63), o mesmo ponto do `ForecastServiceTest`, em instantes fixos. O link e a
+   consulta ficam num comentário do teste. Tolerâncias: 0,5° na altura e 10 minutos no
+   "visível até", que é o passo do laço.
 10. **A função pura em `resources/js/lib/visiblePlanets.js`.** Junto com o teste, o
     `code-style.md` ganha a pasta `lib/` para "funções JS sem React".
-11. **"Agora" é o momento em que a página desenhou.** Com a página aberta virando a noite, a
-    lista não se atualiza sozinha. Ela é recalculada ao trocar de local ou recarregar. Um
-    relógio com `setInterval` seria `useEffect` sem necessidade.
+11. **"Agora" é o momento em que a página desenhou.** Com a página aberta, a lista não se
+    atualiza sozinha. Ela é recalculada ao trocar de local ou recarregar. Um relógio com
+    `setInterval` seria `useEffect` sem necessidade.
 
 ## Regras de sempre
 
@@ -156,44 +166,45 @@ Pages/Sky.jsx               a página                    ← location ganha lati
    - **`SkyController`:** `location` passa a ser
      `$location->only('id', 'name', 'latitude', 'longitude', 'timezone')`.
      O `SkyTest` confere as props novas com `assertInertia`.
-   - **`resources/js/lib/visiblePlanets.js`** (proposta 10):
-     - acha a noite de hoje (seção "O cálculo");
-     - percorre a noite de 10 em 10 minutos e devolve os planetas que passam de 10°, com a
-       altura máxima de cada um. A janela entra na etapa 4.
+   - **`resources/js/lib/visiblePlanets.js`** (proposta 10): devolve os planetas a 10° ou mais
+     no instante dado, com a altura e o `nakedEye` (seção "O cálculo").
    - **`resources/js/hooks/useVisiblePlanets.js`:** `useMemo` em volta da função (decisão 6).
-   - **Testes** (`visiblePlanets.test.js` e `useVisiblePlanets.test.js`):
-     - São Paulo numa data fixa: os planetas esperados, e a altura de um deles comparada ao JPL
-       Horizons com tolerância (proposta 9);
-     - pôr e nascer do sol de São Paulo na mesma data, comparados à referência;
-     - a regra da madrugada: às 2h, a noite começou no pôr do sol de ontem;
-     - o hook com `renderHook` e `vi.setSystemTime`: devolve o mesmo array da função.
-   - **Medir o bundle:** `just npm run build` antes e depois da instalação, com o tamanho anotado
-     no `planets.md`.
+   - **`vitest.config.js`** passa a rodar também `*.test.js`, para os testes sem JSX.
+   - **Testes** (`visiblePlanets.test.js` e `useVisiblePlanets.test.js`), com o JPL Horizons
+     (proposta 9):
+     - São Paulo de dia: os planetas esperados, todos "com telescópio";
+     - São Paulo de noite: os planetas esperados, Marte e Júpiter "a olho nu" e Urano "com
+       telescópio", e a altura de dois deles comparada à referência;
+     - o hook com `renderHook` e `vi.setSystemTime`: devolve o mesmo array da função e não
+       recalcula ao redesenhar.
+   - **`planets.md`, `react.md` e `testing.md`** com o que a etapa introduziu.
 
    Conferência: `just npm test` verde; mudar a altura mínima para 50° e ver o teste falhar.
 
 ### Sessão 3: lista no painel
 
 3. **`Components/PlanetList.jsx`.**
-   - Recebe `planets` e desenha a lista com o nome em português, sob o título "Planetas hoje à
-     noite".
-   - Lista vazia: "Nenhum planeta visível hoje à noite."
+   - Recebe `planets` e desenha a lista sob o título "Planetas no céu agora": o nome em
+     português e "a olho nu" ou "com telescópio".
+   - Lista vazia: "Nenhum planeta acima do horizonte agora."
    - **`Sky.jsx`** chama `useVisiblePlanets(location.latitude, location.longitude)` e põe o
      `PlanetList` abaixo dos cards (decisão 7).
    - **Teste:** `PlanetList.test.jsx` com um array fixo e com a lista vazia.
+   - **Medir o bundle:** `just npm run build`, comparando o chunk da `Sky` com o de antes
+     (2,75 kB, 0,98 kB gzip), e anotar no `planets.md`.
 
-   Conferência no navegador: a lista de um local cadastrado, comparada com o Stellarium ou um app de céu no
-   celular; trocar de local e ver a lista mudar.
+   Conferência no navegador: a lista de um local cadastrado, comparada com o Stellarium ou um app
+   de céu no celular; trocar de local e ver a lista mudar.
 
-### Sessão 4: janela de horário
+### Sessão 4: visível até
 
-4. **A janela de cada planeta.**
-   - A função guarda `start` e `end`, o primeiro e o último instante a 10° ou mais, e ordena a
-     lista por `start`.
-   - O `PlanetList` recebe `timezone` e mostra "das 19h40 às 23h10" com `Intl.DateTimeFormat`
+4. **Até que horas cada planeta fica visível.**
+   - A função ganha `visibleUntil`: o primeiro instante, de 10 em 10 minutos a partir de agora,
+     em que o planeta cai abaixo de 10° (decisão 4).
+   - O `PlanetList` recebe `timezone` e mostra "visível até 21h40" com `Intl.DateTimeFormat`
      (`pt-BR`, `timeZone` do local).
    - **Testes:**
-     - as janelas de São Paulo comparadas à referência, com 10 minutos de tolerância;
+     - o `visibleUntil` de São Paulo comparado à referência, com 10 minutos de tolerância;
      - a formatação no fuso do local: o mesmo `Date` mostra horas diferentes em
        `America/Sao_Paulo` e `Europe/Lisbon`.
 
@@ -204,16 +215,15 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 5. **Casos de borda e documentação.**
    - **Testes que faltarem:**
      - um local no hemisfério norte;
-     - uma data em que nenhum planeta passa de 10°, ou um planeta a menos;
-     - planeta já acima de 10° no pôr do sol: a janela começa no pôr.
+     - um instante sem nenhum planeta a 10° ou mais;
+     - o limite do "a olho nu": o sol logo acima e logo abaixo do horizonte.
    - **Revisão pelo Thinking in React:** nenhum `useState` novo, e o `PlanetList` só de
      apresentação.
    - **Documentação:**
      - `planets.md` com o hook pronto;
-     - `react.md`: hook próprio, `useMemo` e por que não `useEffect`;
-     - `testing.md`: `renderHook` e `vi.setSystemTime`;
      - `code-style.md`: pasta `lib/` (proposta 10);
-     - `docs/PROJETO.md`: "lista e janela de horário" no escopo da etapa 7 (decisão 4).
+     - `docs/PROJETO.md`: "planetas no céu agora e visível até" no escopo da etapa 7 (decisões 1
+       e 4).
 
 Ao fim de cada etapa, o dev faz commit. Sem PR para a `master` até o fim da etapa 8 do
 cronograma.
@@ -224,13 +234,15 @@ cronograma.
 - Planetas no e-mail do alerta, Lua e estrelas.
 - Direção no céu (azimute) na lista. O `planets.md` explica o azimute, mas a tela não o mostra.
 - Atualizar a lista sozinha com a página aberta (proposta 11).
-- Noite polar e latitudes extremas, em que o sol não nasce ou não se põe.
+- "Melhor horário" (ponto mais alto) e planetas que ainda vão nascer (decisão 4).
+- Diferenciar o brilho no céu de dia: no telescópio, de dia, na prática só Vênus, Júpiter e às
+  vezes Marte aparecem.
 - Deploy na Oracle.
 
 ## Progresso
 
 - [x] 1. Estudar a astronomy-engine — confirmada em 2026-12-09
-- [ ] 2. Hook `useVisiblePlanets` — entregue, aguardando conferência
+- [ ] 2. Hook `useVisiblePlanets` — refeita para o céu de agora, aguardando conferência
 - [ ] 3. Lista no painel
-- [ ] 4. Janela de horário
+- [ ] 4. Visível até
 - [ ] 5. Ajustes e testes

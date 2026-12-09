@@ -15,7 +15,7 @@ describe('useVisiblePlanets', () => {
         vi.useRealTimers();
     });
 
-    test('returns the planets of tonight for the given location', () => {
+    test('returns the planets in the sky now for the given location', () => {
         const { result } = renderHook(() => useVisiblePlanets(-23.55, -46.63));
 
         expect(result.current).toEqual(visiblePlanets(-23.55, -46.63, NOW));

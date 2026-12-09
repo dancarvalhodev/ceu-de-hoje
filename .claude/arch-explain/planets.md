@@ -3,13 +3,14 @@
 ## O que é
 
 A lista de planetas da tela "Céu agora" (etapa 7 do cronograma). Para cada local, ela mostra os
-planetas que ficam altos o bastante na noite de hoje e a janela de horário de cada um.
+planetas que estão altos o bastante **agora**, a qualquer hora do dia, se dá para vê-los a olho
+nu ou só com telescópio, e até que horas cada um continua visível.
 
 A conta roda **no navegador**, com a biblioteca [astronomy-engine](https://github.com/cosinekitty/astronomy):
 
 - **versão 2.1.19**, licença MIT, sem dependências;
 - **tamanho:** a documentação fala em menos de 120 KB minificado. O peso real no nosso bundle é
-  medido na etapa 2;
+  medido na etapa 3, quando a página passa a usar o hook;
 - **precisão:** até 1 minuto de arco (1/60 de grau) de diferença para as efemérides da NASA.
   Para olhar o céu, sobra.
 
@@ -50,10 +51,9 @@ São três passos, e cada um usa o resultado do anterior:
    **refração**: o ar dobra a luz e faz um astro perto do horizonte parecer meio grau mais alto.
    Função: `Horizon`.
 
-Para saber quando é noite, a biblioteca procura o pôr e o nascer do sol do local, com
-`SearchRiseSet`.
+O sol passa pelos mesmos passos. A altura dele diz se é dia ou noite no local.
 
-### As funções que o hook vai usar
+### As funções que o hook usa
 
 | Função | Para quê | Documentação |
 |---|---|---|
@@ -61,24 +61,37 @@ Para saber quando é noite, a biblioteca procura o pôr e o nascer do sol do loc
 | `Body` | Os nomes dos astros: `Body.Mercury`, `Body.Venus`, `Body.Mars`, `Body.Jupiter`, `Body.Saturn`, `Body.Uranus`, `Body.Neptune`, `Body.Sun`. | [Body](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md#Body) |
 | `Equator(body, date, observer, true, true)` | Passo 2: o "endereço no céu" (`ra` e `dec`) do planeta, visto do local. Os dois `true` pedem as coordenadas da data e a correção da aberração da luz, que é o que o `Horizon` espera. | [Equator](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md#Equator) |
 | `Horizon(date, observer, ra, dec, 'normal')` | Passo 3: devolve `{ altitude, azimuth }` em graus. `'normal'` liga a correção da refração. | [Horizon](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md#Horizon) |
-| `SearchRiseSet(Body.Sun, observer, direction, date, limitDays)` | O próximo nascer (`direction` +1) ou pôr (-1) do sol depois de `date`, procurando por até `limitDays` dias. Com `limitDays` **negativo**, procura para trás: é assim que se acha o pôr de ontem. | [SearchRiseSet](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md#SearchRiseSet) |
 
-O `date` pode ser um `Date` comum do JavaScript. O `SearchRiseSet` devolve um
+O `date` pode ser um `Date` comum do JavaScript.
+
+Fora do hook, mas útil no console:
+[`SearchRiseSet(Body.Sun, observer, direction, date, limitDays)`](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md#SearchRiseSet)
+acha o próximo nascer (`direction` +1) ou pôr (-1) do sol. Ele devolve um
 [`AstroTime`](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md#AstroTime),
-e o `Date` fica na propriedade `.date`.
+e o `Date` fica em `.date`. Com `limitDays` negativo, procura para trás.
 
-### A noite e a lista (decisões da etapa 7)
+### A lista (decisões da etapa 7)
 
-- **Noite:** do pôr ao nascer do sol. Durante o dia, vale a próxima noite. De madrugada, vale a
-  noite que começou no pôr do sol de ontem.
-- **Planetas:** os sete além da Terra. Urano e Netuno entram, mesmo sendo visíveis só com
-  binóculo ou telescópio.
-- **Visível:** 10° de altura ou mais, com refração.
-- **Janela:** de 10 em 10 minutos pela noite, o primeiro e o último instante a 10° ou mais.
+- **Planetas:** os sete além da Terra.
+- **No céu agora:** 10° de altura ou mais neste instante, com refração.
+- **A olho nu ou com telescópio:** com o sol abaixo do horizonte (altura menor que 0°), Mercúrio,
+  Vênus, Marte, Júpiter e Saturno são "a olho nu". De dia, todos são "com telescópio". Urano e
+  Netuno são sempre "com telescópio".
+- **Visível até** (etapa 4): de 10 em 10 minutos a partir de agora, o primeiro instante em que o
+  planeta cai abaixo de 10°.
 - **Horários no fuso do local**, não no fuso do navegador.
 
-O código (função pura, hook `useVisiblePlanets` e componente `PlanetList`) entra a partir da
-etapa 2 do plano `.claude/plans/etapa-7-planetas.md`. Este documento é atualizado na etapa 5.
+### No código
+
+- **`resources/js/lib/visiblePlanets.js`:** `visiblePlanets(latitude, longitude, date)`, uma
+  função pura. Devolve `[{ body: 'Jupiter', name: 'Júpiter', altitude: 43.4, nakedEye: true }]`,
+  na ordem do sistema solar.
+- **`resources/js/hooks/useVisiblePlanets.js`:** chama a função com `new Date()` dentro de um
+  `useMemo` (`react.md`).
+- **Testes:** `visiblePlanets.test.js` compara com o [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/)
+  em São Paulo, num instante de dia e outro de noite (`testing.md`).
+
+O componente `PlanetList` entra na etapa 3 do plano `.claude/plans/etapa-7-planetas.md`.
 
 ## Pegadinhas
 
@@ -86,10 +99,9 @@ etapa 2 do plano `.claude/plans/etapa-7-planetas.md`. Este documento é atualiza
   sinal da longitude põe o observador do outro lado do mundo, e a conta continua "funcionando".
 - **`Equator` com `true, true`.** O `Horizon` espera as coordenadas da data. Com `false`, a
   posição sai um pouco deslocada.
-- **`direction` é número, não texto.** +1 é nascer, -1 é pôr. Qualquer outro valor lança erro.
-- **`SearchRiseSet` pode devolver `null`** quando o sol não nasce ou não se põe no período, como
-  na noite polar. Isso fica fora desta etapa, mas o código não pode quebrar.
-- **O pôr do sol já considera a refração e a borda do disco solar.** Não precisa ajustar.
+- **Planeta "no céu" de dia não é planeta visto.** Com o céu claro, mesmo no telescópio só Vênus,
+  Júpiter e às vezes Marte aparecem na prática. A lista diz "com telescópio", mas não promete
+  mais que isso.
 - **`Date` é um instante, não um horário.** A biblioteca trabalha com instantes (UTC). O fuso só
   entra na hora de **mostrar**, com `Intl.DateTimeFormat` e a opção `timeZone`.
 
