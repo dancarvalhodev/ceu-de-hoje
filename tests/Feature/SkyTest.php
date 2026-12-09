@@ -19,14 +19,25 @@ beforeEach(function () {
 });
 
 test('the owner sees the score of their location', function () {
-    $location = Location::factory()->create(['name' => 'Sítio em Cunha']);
+    $location = Location::factory()->create([
+        'name' => 'Sítio em Cunha',
+        'latitude' => -23.074,
+        'longitude' => -44.959,
+        'timezone' => 'America/Sao_Paulo',
+    ]);
 
     $response = $this->actingAs($location->user)->get(route('sky'));
 
     $response->assertInertia(fn (Assert $page) => $page
         ->component('Sky')
         ->where('locations', [['id' => $location->id, 'name' => 'Sítio em Cunha']])
-        ->where('location', ['id' => $location->id, 'name' => 'Sítio em Cunha'])
+        ->where('location', [
+            'id' => $location->id,
+            'name' => 'Sítio em Cunha',
+            'latitude' => -23.074,
+            'longitude' => -44.959,
+            'timezone' => 'America/Sao_Paulo',
+        ])
         ->where('score', 5)
         ->where('cloudCover', 0)
         ->where('moon.name', 'Cheia')

@@ -31,7 +31,9 @@ A regra que muda tudo: **não mexa na tela. Mude o dado e deixe o React redesenh
 | `resources/js/Pages/` | uma página por tela (`Sky.jsx`, `Locations/Index.jsx`) | a view do controller |
 | `resources/js/Components/` | peças reaproveitáveis (`ScoreCard.jsx`, `LocationForm.jsx`) | `components/` e `@include` |
 | `resources/js/Components/Layout.jsx` | menu e faixa verde, em volta de toda página | `<x-layout>` |
-| `*.test.jsx` ao lado do componente | testes do Vitest (`testing.md`) | — |
+| `resources/js/hooks/` | hooks próprios, com prefixo `use` (`useVisiblePlanets.js`) | — |
+| `resources/js/lib/` | funções JS comuns, sem React (`visiblePlanets.js`) | uma classe de `app/Services/` |
+| `*.test.jsx` e `*.test.js` ao lado do arquivo | testes do Vitest (`testing.md`) | — |
 
 Um componente por arquivo, com nome em PascalCase.
 
@@ -256,9 +258,36 @@ Pelo [Thinking in React](https://react.dev/learn/thinking-in-react):
 
 - **A página só monta as peças.** Recebe as props e repassa a cada componente só o que ele usa.
 - **Sem `useState`.** O local escolhido fica na URL. Nota, nuvens e lua vêm calculadas do servidor.
-- **Props mínimas.** O controller manda `$location->only('id', 'name')`, nunca o model inteiro.
+- **Props mínimas.** O controller manda `$location->only(...)` com os campos que a página usa,
+  nunca o model inteiro.
 - **Os componentes recebem só números.** Se a previsão falhou, a página mostra o aviso e nem
   desenha o `CloudCover`.
+
+### Hook próprio e `useMemo`: `useVisiblePlanets`
+
+```js
+export default function useVisiblePlanets(latitude, longitude) {
+    return useMemo(() => visiblePlanets(latitude, longitude, new Date()), [latitude, longitude]);
+}
+```
+
+- **Hook próprio** é uma função comum cujo nome começa com `use` e que chama outros hooks. Serve
+  para tirar lógica do componente e dar um nome a ela, como extrair um método privado em PHP. O
+  prefixo `use` é obrigatório: é por ele que o React sabe que ali dentro há hooks
+  ([docs](https://react.dev/learn/reusing-logic-with-custom-hooks)).
+- **A conta mora fora do React**, em `lib/visiblePlanets.js`. É uma função pura: mesma entrada,
+  mesma saída, e nada de React. Fica fácil de testar com uma data fixa, como um Service do
+  Laravel testado com `new`.
+- **`useMemo(função, dependências)`** guarda o resultado e só chama a função de novo quando uma
+  dependência muda. Analogia: um `Cache::remember()` cuja chave é `[latitude, longitude]` e que
+  vive só enquanto o componente estiver na tela ([docs](https://react.dev/reference/react/useMemo)).
+  O componente redesenha por vários motivos, e sem `useMemo` a conta dos planetas rodaria a cada
+  vez.
+- **Por que não `useEffect`:** ele serve para falar com algo de fora (buscar dados, um timer). Aqui
+  o resultado sai na hora, a partir das props. Com `useEffect` + `useState`, a página desenharia
+  uma vez vazia e outra cheia, sem ganho nenhum.
+- **"Agora" é o momento em que a conta rodou.** Com a página aberta, a lista não se atualiza
+  sozinha. Ela é recalculada ao trocar de local ou recarregar a página.
 
 ### Blade → JSX
 

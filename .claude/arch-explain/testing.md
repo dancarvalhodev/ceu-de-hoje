@@ -99,10 +99,28 @@ test.each([
 **Pest × Vitest:** o Pest confere o que o servidor manda (as props). O Vitest confere o que o
 componente desenha com elas ("5,0", "63% iluminada").
 
+### Hooks e contas com data: `renderHook` e `vi.setSystemTime`
+
+```js
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(new Date('2025-01-13T18:00:00Z'));
+
+const { result } = renderHook(() => useVisiblePlanets(-23.55, -46.63));
+```
+
+- **`vi.setSystemTime()`** para o relógio numa data fixa: `new Date()` passa a devolver essa data.
+  É o `$this->travelTo()` do Laravel. Precisa do `vi.useFakeTimers()` antes e do
+  `vi.useRealTimers()` no `afterEach`.
+- **`renderHook()`** roda o hook dentro de um componente de mentira. Hook não pode ser chamado
+  solto, fora de um componente. O valor devolvido fica em `result.current`.
+- **Valores de referência com tolerância.** `lib/visiblePlanets.test.js` compara o resultado com o
+  JPL Horizons da NASA, aceitando uma diferença pequena (2 minutos, 0,5°). Duas fontes nunca dão
+  o mesmo número até a última casa.
+
 ### Configuração do Vitest
 
 - **`vitest.config.js`:** o plugin do React, o ambiente `jsdom` e só os arquivos
-  `resources/js/**/*.test.jsx`.
+  `resources/js/**/*.test.jsx` e `*.test.js` (testes sem JSX, como os do hook e da `lib/`).
 - **`resources/js/test-setup.js`:** carrega o `jest-dom` e desmonta o componente depois de cada
   teste (`cleanup()`).
 - **Por que não usar o `vite.config.js`:** ele carrega o plugin `laravel()`, que se recusa a rodar
