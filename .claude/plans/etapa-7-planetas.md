@@ -101,7 +101,7 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 8. **Herdadas da etapa 6:** visual mínimo (a etapa 8 aplica o visual novo), JSX sem TypeScript,
    URLs e dados como props, sem deploy e sem PR para a `master` até o fim da etapa 8.
 
-### Propostas do plano (aguardando o dev)
+### Propostas do plano (aprovadas pelo dev em 2026-12-09)
 
 9. **Valores de referência do JPL Horizons.** Os testes comparam o resultado com o serviço de
    efemérides da NASA (https://ssd.jpl.nasa.gov/horizons/), consultado na etapa 2 para São
@@ -229,7 +229,7 @@ cronograma.
 
 ## Progresso
 
-- [ ] 1. Estudar a astronomy-engine
+- [x] 1. Estudar a astronomy-engine — confirmada em 2026-12-09
 - [ ] 2. Hook `useVisiblePlanets`
 - [ ] 3. Lista no painel
 - [ ] 4. Janela de horário

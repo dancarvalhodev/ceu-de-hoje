@@ -13,6 +13,7 @@ Leia o do assunto antes de mexer nele.
 | Como o Laravel entrega as páginas React (props, layout, redirect, testes) | `inertia.md` |
 | Build do CSS e do JS, Tailwind, celular primeiro | `vite.md` |
 | Botão "Usar minha localização" | `geolocation.md` |
+| Planetas visíveis, altura e azimute, astronomy-engine | `planets.md` |
 
 ## Laravel
 
