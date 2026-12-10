@@ -115,4 +115,22 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown Mail Settings
+    |--------------------------------------------------------------------------
+    |
+    | The "crepusculo" theme lives in resources/views/vendor/mail/html/themes.
+    | The paths entry must stay: defining this key replaces the framework's.
+    |
+    */
+
+    'markdown' => [
+        'theme' => 'crepusculo',
+
+        'paths' => [
+            resource_path('views/vendor/mail'),
+        ],
+    ],
+
 ];

@@ -13,3 +13,11 @@ test('the e-mail shows the location, the score and a link to its sky page', func
     $mailable->assertSeeInHtml('8,5');
     $mailable->assertSeeInHtml(route('sky', ['location' => $location->id]));
 });
+
+test('the e-mail uses the crepusculo theme', function () {
+    $location = Location::factory()->create();
+
+    $mailable = new GoodSkyAlert($location, 8.5, 10, 'Nova', 0.02);
+
+    $mailable->assertSeeInHtml('background-color: #c2552e', false);
+});

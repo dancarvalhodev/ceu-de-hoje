@@ -92,6 +92,17 @@ Schedule::job(new CheckSkyJob)->dailyAt('20:00')->timezone('America/Sao_Paulo');
 - **Markdown** ([docs](https://laravel.com/docs/13.x/mail#markdown-mailables)): o template usa
   componentes prontos (`<x-mail::message>`, `<x-mail::button>`). O Laravel gera o HTML e a versão
   em texto.
+- **Tema "crepúsculo"** ([docs](https://laravel.com/docs/13.x/mail#customizing-the-css)): as
+  cores do HTML vêm de `resources/views/vendor/mail/html/themes/crepusculo.css`, uma cópia do
+  `default.css` do Laravel com as cores do app. Ele é ativado em `config/mail.php`, na chave
+  `markdown.theme`. Os componentes (`button`, `panel`...) continuam os do framework, sem
+  `vendor:publish`. Mais detalhes em `visual.md`.
+- **Pegadinha da chave `markdown`:** o Laravel junta o `config/mail.php` do app com o do
+  framework só no primeiro nível. Declarar `markdown` só com o `theme` apagaria o `paths`, e o
+  tema não seria achado. Por isso as duas entradas estão lá.
+- **O CSS vira `style=""` em cada tag.** Muitos clientes de e-mail ignoram `<style>`, então o
+  Laravel copia cada regra para dentro das tags (CSS inline). Gradiente, vidro e fonte externa
+  ficam de fora: boa parte dos clientes não mostra.
 - **Enviar:** `Mail::to($user)->send(new GoodSkyAlert(...))`. Dentro do Job usa-se `send()`, e não
   `queue()`: o Job já roda fora da requisição.
 - **Links no e-mail:** o `route('sky', ...)` usa o `APP_URL` para montar a URL completa, porque não

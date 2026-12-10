@@ -138,6 +138,24 @@ campos e botões usam três classes próprias do `app.css`, feitas com `@utility
 - Todos com `aria-hidden="true"`: são decoração, o texto ao lado já diz o que é.
 - Nada de emoji.
 
+### O e-mail (tema "crepúsculo")
+
+O e-mail não usa Tailwind nem o `app.css`: tem um CSS próprio, o tema do Markdown mail em
+`resources/views/vendor/mail/html/themes/crepusculo.css` (como funciona: `queues-and-mail.md`).
+Clientes de e-mail ignoram gradiente, `backdrop-filter` e fontes baixadas, então o tema usa só
+blocos de cor sólida:
+
+| Parte | Cor | Contraste |
+|---|---|---|
+| Fundo e cabeçalho | `#3B2A78`, nome do app em branco | 11,74 ✓ |
+| Rodapé | texto `#E4E1F5` sobre `#3B2A78` | 9,16 ✓ |
+| Cartão | branco, raio 20 px; título `#3B2A78` | 11,74 ✓ |
+| Texto do cartão | `#4A4466` sobre branco | 9,09 ✓ |
+| Botão e links | `#C2552E`, botão em pílula com texto branco | 4,53 ✓ por pouco |
+
+A fonte é a `Plus Jakarta Sans` só se ela já estiver instalada no computador de quem lê; senão,
+cai nas fontes do sistema.
+
 ### Contraste (WCAG AA)
 
 O AA pede **4,5:1** para texto normal e **3:1** para texto grande (24 px, ou 18,66 px em
