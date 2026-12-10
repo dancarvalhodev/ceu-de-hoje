@@ -241,9 +241,15 @@ export default function ScoreCard({ score }) {
 
 | Componente | Recebe | Mostra |
 |---|---|---|
-| `ScoreCard` | `score` (`5`) | "5,0" e "de 0 a 10" |
+| `ScoreCard` | `score` (`8.4`) | "8,4", "de 10" e o selo da faixa ("Céu bom para observar") |
 | `MoonPhase` | `name`, `illumination` (`0.634`) | o nome da fase e "63% iluminada" |
-| `CloudCover` | `cloudCover` (`63`) | "63%" |
+| `CloudCover` | `cloudCover` (`12`) | a faixa ("Poucas") e "12% do céu" |
+| `icons/MoonIcon`, `CloudIcon`, `PlanetIcon` | `className` (opcional) | um SVG de traço fino, escondido dos leitores de tela |
+
+- **Valor padrão de prop:** `function MoonIcon({ className = 'h-6 w-6' })` usa o tamanho padrão
+  quando a prop não vem. É o `function icon(string $class = 'h-6 w-6')` do PHP.
+- **Função auxiliar fora do componente:** o `cloudLabel()` do `CloudCover` fica no mesmo arquivo,
+  fora do `function CloudCover`, porque não usa props nem estado. É uma função privada do arquivo.
 
 O componente `MoonPhase` e a classe PHP `App\Services\MoonPhase` têm o mesmo nome, mas não se
 conhecem: a classe calcula no servidor, e o componente desenha no navegador.
@@ -257,7 +263,8 @@ Pages/Sky.jsx          ← props do SkyController
 ├─ aviso ou ScoreCard  ← score
 ├─ CloudCover          ← cloudCover (só se a previsão chegou)
 ├─ MoonPhase           ← name, illumination
-└─ PlanetList          ← planets, do hook useVisiblePlanets (planets.md)
+├─ PlanetList          ← planets, do hook useVisiblePlanets (planets.md)
+└─ rodapé              "O fundo muda de cor com a pontuação..."
 ```
 
 Pelo [Thinking in React](https://react.dev/learn/thinking-in-react):

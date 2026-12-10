@@ -14,9 +14,21 @@ describe('ScoreCard', () => {
         expect(screen.getByText(expected)).toBeInTheDocument();
     });
 
-    test('says the scale goes from 0 to 10', () => {
+    test('says the scale goes up to 10', () => {
         render(<ScoreCard score={7.3} />);
 
-        expect(screen.getByText('de 0 a 10')).toBeInTheDocument();
+        expect(screen.getByText('de 10')).toBeInTheDocument();
+    });
+
+    test.each([
+        [8.4, 'Céu bom para observar'],
+        [7, 'Céu bom para observar'],
+        [6.9, 'Céu razoável'],
+        [4, 'Céu razoável'],
+        [3.9, 'Céu ruim para observar'],
+    ])('a score of %s shows the badge "%s"', (score, expected) => {
+        render(<ScoreCard score={score} />);
+
+        expect(screen.getByText(expected)).toBeInTheDocument();
     });
 });

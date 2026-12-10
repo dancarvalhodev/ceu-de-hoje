@@ -1,3 +1,5 @@
+import MoonIcon from './icons/MoonIcon';
+
 export default function MoonPhase({ name, illumination }) {
     const formattedIllumination = illumination.toLocaleString('pt-BR', {
         style: 'percent',
@@ -5,10 +7,11 @@ export default function MoonPhase({ name, illumination }) {
     });
 
     return (
-        <div className="rounded border border-slate-800 p-4">
-            <dt className="text-sm text-slate-400">Lua</dt>
-            <dd className="mt-1 text-2xl font-semibold">{name}</dd>
-            <dd className="text-sm text-slate-400">{formattedIllumination} iluminada</dd>
+        <div className="glass rounded-card p-5">
+            <MoonIcon />
+            <dt className="mt-3 text-sm text-haze">Lua</dt>
+            <dd className="mt-1 text-xl font-semibold">{name}</dd>
+            <dd className="text-sm text-mist">{formattedIllumination} iluminada</dd>
         </div>
     );
 }

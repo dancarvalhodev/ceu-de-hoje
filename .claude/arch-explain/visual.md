@@ -97,6 +97,27 @@ faixa = skyBand(usePage().props.score)   (resources/js/lib/skyBand.js)
   decide é o `MenuLink`: compara o caminho do link com o `usePage().url`. "Meus locais" também
   fica ativo em `/locations/3/edit`.
 
+### Os cartões da "Céu agora"
+
+- **Todo cartão é `glass rounded-card`,** com título pequeno em `text-mist` ou `text-haze` e o
+  valor em branco.
+- **`ScoreCard`:** nota em `text-[104px] font-extrabold tracking-[-0.04em] leading-none`, "de 10"
+  embaixo e o selo em pílula (`rounded-full bg-white/15`) com o texto da faixa, vindo da mesma
+  `skyBand` do fundo.
+- **`CloudCover` e `MoonPhase`:** ícone, rótulo, valor grande e uma linha de detalhe. Lado a lado
+  (`grid-cols-2`) mesmo no celular, como no mockup.
+- **`PlanetList`:** o aviso de estimativa num bloco `bg-white/10` dentro do vidro; os planetas não
+  visíveis em `text-white/60`, que ainda passa no AA sobre o vidro escuro.
+- **`LocationPicker`:** o `<select>` em `rounded-field` com fundo `bg-white/10`. As `<option>`
+  levam `bg-dusk-night`, porque a lista aberta usa o fundo do sistema e o texto branco sumiria.
+
+### Ícones (`Components/icons/`)
+
+- SVG escrito à mão, `viewBox="0 0 24 24"`, `stroke="currentColor"`, `strokeWidth="1.5"` e
+  `fill="none"`: o traço segue a cor do texto em volta.
+- Todos com `aria-hidden="true"`: são decoração, o texto ao lado já diz o que é.
+- Nada de emoji.
+
 ### Contraste (WCAG AA)
 
 O AA pede **4,5:1** para texto normal e **3:1** para texto grande (24 px, ou 18,66 px em

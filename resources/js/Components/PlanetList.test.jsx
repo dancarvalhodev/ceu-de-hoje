@@ -31,7 +31,7 @@ describe('PlanetList', () => {
         render(<PlanetList planets={PLANETS} />);
 
         const items = screen.getAllByRole('listitem');
-        expect(items[0]).not.toHaveClass('text-slate-500');
-        expect(items[2]).toHaveClass('text-slate-500');
+        expect(items[0]).not.toHaveClass('text-white/60');
+        expect(items[2]).toHaveClass('text-white/60');
     });
 });

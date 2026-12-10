@@ -250,7 +250,7 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
 
 - [x] 1. Tokens do tema — confirmada em 2026-12-10
 - [x] 2. Fundo em gradiente pela nota — confirmada em 2026-12-10
-- [ ] 3a. A "Céu agora"
+- [x] 3a. A "Céu agora" — confirmada em 2026-12-10
 - [ ] 3b. As outras telas
 - [ ] 4. E-mail
 - [ ] 5a. Acessibilidade e celular

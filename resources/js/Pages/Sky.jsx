@@ -13,11 +13,11 @@ export default function Sky({ locations, location, score, cloudCover, moon, skyU
     if (locations.length === 0) {
         return (
             <>
-                <h1 className="text-2xl font-bold">Céu agora</h1>
+                <h1 className="text-2xl font-extrabold">Céu agora</h1>
 
-                <p className="mt-6 text-slate-300">
+                <p className="glass mt-6 rounded-card p-5">
                     Você ainda não cadastrou nenhum lugar de onde observa o céu.{' '}
-                    <Link href={createLocationUrl} className="text-indigo-400 hover:underline">Cadastrar um local</Link>
+                    <Link href={createLocationUrl} className="font-semibold underline">Cadastrar um local</Link>
                 </p>
             </>
         );
@@ -25,32 +25,30 @@ export default function Sky({ locations, location, score, cloudCover, moon, skyU
 
     return (
         <>
-            <h1 className="text-2xl font-bold">Céu agora</h1>
+            <h1 className="text-2xl font-extrabold">Céu agora</h1>
 
-            <div className="mt-6">
+            <div className="mt-6 space-y-4">
                 <LocationPicker key={location.id} locations={locations} selectedId={location.id} skyUrl={skyUrl} />
-            </div>
 
-            {score === null && (
-                <p className="mt-8 rounded border border-amber-700 bg-amber-950 px-4 py-3 text-amber-300">
-                    Previsão indisponível agora, tente de novo em alguns minutos.
-                </p>
-            )}
+                {score === null && (
+                    <p className="glass rounded-card p-5">
+                        Previsão indisponível agora, tente de novo em alguns minutos.
+                    </p>
+                )}
 
-            {score !== null && (
-                <div className="mt-8">
-                    <ScoreCard score={score} />
-                </div>
-            )}
+                {score !== null && <ScoreCard score={score} />}
 
-            <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {cloudCover !== null && <CloudCover cloudCover={cloudCover} />}
-                <MoonPhase name={moon.name} illumination={moon.illumination} />
-            </dl>
+                <dl className="grid grid-cols-2 gap-4">
+                    {cloudCover !== null && <CloudCover cloudCover={cloudCover} />}
+                    <MoonPhase name={moon.name} illumination={moon.illumination} />
+                </dl>
 
-            <div className="mt-6">
                 <PlanetList planets={planets} />
             </div>
+
+            <p className="mt-6 text-center text-sm text-mist">
+                O fundo muda de cor com a pontuação. Alerta por e-mail às 20h quando passa de 7.
+            </p>
         </>
     );
 }

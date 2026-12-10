@@ -1,3 +1,5 @@
+import PlanetIcon from './icons/PlanetIcon';
+
 const VISIBILITY_LABELS = {
     'naked-eye': 'a olho nu',
     telescope: 'com telescópio',
@@ -6,10 +8,13 @@ const VISIBILITY_LABELS = {
 
 export default function PlanetList({ planets }) {
     return (
-        <section className="rounded border border-slate-800 p-4">
-            <h2 className="text-sm text-slate-400">Planetas no céu agora</h2>
+        <section className="glass rounded-card p-5">
+            <div className="flex items-center gap-2">
+                <PlanetIcon />
+                <h2 className="text-sm font-semibold text-mist">Planetas no céu agora</h2>
+            </div>
 
-            <p className="mt-2 rounded border border-sky-800 bg-sky-950 px-3 py-2 text-sm text-sky-200">
+            <p className="mt-3 rounded-field bg-white/10 px-3 py-2 text-sm text-mist">
                 Esta lista é uma estimativa. Um planeta conta como visível quando está a pelo menos 10°
                 acima do horizonte, mais ou menos um punho fechado com o braço esticado. O app sabe se o
                 sol já se pôs, mas não considera o crepúsculo: logo depois do pôr do sol o céu ainda está
@@ -17,11 +22,11 @@ export default function PlanetList({ planets }) {
                 luz da cidade também podem atrapalhar.
             </p>
 
-            <ul className="mt-2 divide-y divide-slate-800">
+            <ul className="mt-2 divide-y divide-white/15">
                 {planets.map((planet) => {
-                    let color = 'text-slate-100';
+                    let color = 'text-white';
                     if (planet.visibility === 'none') {
-                        color = 'text-slate-500';
+                        color = 'text-white/60';
                     }
 
                     return (

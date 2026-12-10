@@ -68,7 +68,8 @@ O controller devolve `Inertia::render('Sky', [...])` com números crus:
 | `moon` | `name` (a fase em português) e `illumination` (de 0 a 1) |
 | `skyUrl`, `createLocationUrl` | URLs montadas com `route()` |
 
-- **A página `Sky.jsx` formata** ("7,3", "63%") e monta os componentes (`react.md`).
+- **Os componentes formatam** ("7,3", "12% do céu") e a página `Sky.jsx` os monta (`react.md`). O
+  fundo e o selo abaixo da nota seguem a faixa da nota (`visual.md`).
 - **Trocar de local:** o `LocationPicker` chama `router.get(skyUrl, { location: id })`. A URL vira
   `/sky?location=N`, e o botão voltar funciona.
 - **Sem locais:** só `locations` vazio e as URLs. A página mostra um aviso com link para cadastrar,
