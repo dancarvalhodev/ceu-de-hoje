@@ -15,7 +15,7 @@ export default function LocationPicker({ locations, selectedId, skyUrl }) {
                 className="mt-1 w-full rounded-field border border-white/25 bg-white/10 px-3 py-2.5 text-white"
             >
                 {locations.map((option) => (
-                    <option key={option.id} value={option.id} className="bg-dusk-night">{option.name}</option>
+                    <option key={option.id} value={option.id}>{option.name}</option>
                 ))}
             </select>
         </div>

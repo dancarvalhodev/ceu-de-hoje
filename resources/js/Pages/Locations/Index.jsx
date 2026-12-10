@@ -1,8 +1,10 @@
 import { Link, router } from '@inertiajs/react';
+import { confirmDelete } from '../../lib/confirmDelete';
 
 export default function Index({ locations, createUrl }) {
-    function destroy(location) {
-        if (!window.confirm('Excluir este local?')) {
+    async function destroy(location) {
+        const confirmed = await confirmDelete(location.name);
+        if (!confirmed) {
             return;
         }
 

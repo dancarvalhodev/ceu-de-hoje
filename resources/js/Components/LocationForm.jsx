@@ -120,7 +120,7 @@ export default function LocationForm({ location, timezones, action, method, subm
                     className="field"
                 >
                     {timezones.map((timezone) => (
-                        <option key={timezone} value={timezone} className="bg-dusk-night">{timezone}</option>
+                        <option key={timezone} value={timezone}>{timezone}</option>
                     ))}
                 </select>
                 {errors.timezone && <p className="field-error">{errors.timezone}</p>}

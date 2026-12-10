@@ -85,8 +85,8 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
 
 ## Versões
 
-- **Nada novo no npm nem no Composer.** A Plus Jakarta Sans vem pelo mesmo `bunny()` de hoje, e
-  os ícones são SVG escritos à mão.
+- **npm: `sweetalert2` ^11.26** (decisão 12), só na lista de locais. Nada novo no Composer. A
+  Plus Jakarta Sans vem pelo mesmo `bunny()` de hoje, e os ícones são SVG escritos à mão.
 - **Tailwind 4:** tokens no `@theme` (cores, fonte, raios) e o vidro como `@utility`, com a
   variante `supports-[...]` para o caso sem `backdrop-filter`. Conferir na documentação do
   Tailwind 4 a sintaxe de `@utility` e das variantes `supports-*` e `motion-reduce:` na versão
@@ -118,21 +118,23 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
     quando passa de 7."
 11. **Deploy é do dev:** o PR da `feature/react` para a `master`, o merge e a conferência em
     produção são feitos por ele, manualmente.
+12. **SweetAlert2 na confirmação de excluir local,** no lugar do `window.confirm()`, com as cores
+    do tema. Fica em `lib/confirmDelete.js`.
 
 ### Propostas do plano (aprovadas pelo dev)
 
-12. **Cores das faixas ruim e razoável**, conferidas no contraste AA na etapa 2:
+13. **Cores das faixas ruim e razoável**, conferidas no contraste AA na etapa 2:
     - razoável: `#7A4A8E` 0% → `#4F3A86` 40% → `#2E2A6A` 70% → `#141A40` 100% (o crepúsculo sem
       o laranja);
     - ruim: `#4B5568` 0% → `#353D55` 45% → `#1E2438` 100% (céu nublado, cinza-azulado).
-13. **`skyBand` em `resources/js/lib/skyBand.js`,** função pura com teste no Vitest, usada pelo
+14. **`skyBand` em `resources/js/lib/skyBand.js`,** função pura com teste no Vitest, usada pelo
     `Layout` e pelo `ScoreCard`.
-14. **Novo `.claude/arch-explain/visual.md`:** tokens, faixas, vidro, fallbacks e a tabela de
+15. **Novo `.claude/arch-explain/visual.md`:** tokens, faixas, vidro, fallbacks e a tabela de
     contraste de cada par de cores, calculada pela fórmula das WCAG.
 
 ## Regras de sempre
 
-- Sem starter kit. Nenhuma biblioteca JS nova.
+- Sem starter kit. Nenhuma biblioteca JS nova além do `sweetalert2` (decisão 12).
 - `npm` e `composer` só pelo `just`. Cada `make:*`, `vendor:publish` e instalação vai para o
   relatório.
 - Arquivos que saem vão para o dev como `! rm`.
@@ -157,7 +159,7 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
    - **`@utility glass`:** fundo, blur, borda e o fallback opaco (decisão 6).
    - **`app.blade.php`:** o `<body>` troca `bg-slate-950 text-slate-100` pelo fundo noturno
      `#141A40` e texto branco, até o gradiente chegar na etapa 2.
-   - **`visual.md`** com os tokens e a tabela de contraste (proposta 14).
+   - **`visual.md`** com os tokens e a tabela de contraste (proposta 15).
 
    Conferência: o app inteiro com a fonte nova (aba Rede: a fonte vem de `localhost`, não de
    fora), e o build sem aviso de fonte.
@@ -165,7 +167,7 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
 ### Sessão 2: fundo em gradiente pela nota
 
 2. **O fundo e o menu.**
-   - **`lib/skyBand.js`** (proposta 13): `skyBand(score)` devolve `'poor'`, `'fair'` ou `'good'`;
+   - **`lib/skyBand.js`** (proposta 14): `skyBand(score)` devolve `'poor'`, `'fair'` ou `'good'`;
      sem nota, `'good'`.
    - **`Layout.jsx`:**
      - as três camadas de fundo, cada uma com um `@utility` de gradiente (`sky-good`, `sky-fair`,
@@ -173,7 +175,7 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
      - o menu no estilo do mockup: "Céu de Hoje" em peso 800, item ativo em pílula de vidro
        escuro (decisão 3), com `aria-current="page"`. O item ativo sai da URL da página
        (`usePage().url`).
-   - **Cores das faixas** da proposta 12, com o contraste conferido e anotado no `visual.md`.
+   - **Cores das faixas** da proposta 13, com o contraste conferido e anotado no `visual.md`.
    - **Testes:**
      - `skyBand.test.js`: os limites (3,9, 4, 6,9, 7, nota ausente e `null`);
      - `Layout.test.jsx`: com `usePage` simulado, a camada da faixa certa visível e o item ativo

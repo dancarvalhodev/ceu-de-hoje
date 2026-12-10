@@ -138,6 +138,17 @@ campos e botões usam três classes próprias do `app.css`, feitas com `@utility
 - Todos com `aria-hidden="true"`: são decoração, o texto ao lado já diz o que é.
 - Nada de emoji.
 
+### Caixa de confirmação (SweetAlert2)
+
+- `lib/confirmDelete.js` abre a caixa "Excluir este local?" com `buttonsStyling: false` e
+  `customClass`: os botões e o título usam classes do Tailwind, e o fundo e o véu vêm das opções
+  `background` e `backdrop` com as cores do tema. Os nomes das classes estão escritos por inteiro
+  no arquivo, então o Tailwind os acha.
+- "Excluir" em `bg-red-200` com texto `#141A40`, "Cancelar" em texto branco. O foco começa em
+  "Cancelar" (`focusCancel`), para um Enter distraído não apagar nada.
+- O CSS do SweetAlert2 vem dentro do próprio JS (`import Swal from 'sweetalert2'`) e só é baixado
+  na lista de locais (~21 kB gzip no chunk `Index`).
+
 ### Acessibilidade e celular
 
 - **Foco visível:** um `:focus-visible` no `@layer base` do `app.css` desenha um anel branco de
@@ -206,6 +217,12 @@ Daí as regras:
   por tela, nada de vidro dentro de vidro.
 - **Contraste do vidro depende do que está atrás.** A tabela usa a cor do gradiente naquela
   altura. Um cartão muito alto atravessa várias cores; vale a pior.
+- **A lista aberta do `<select>` é do navegador, não da página.** O CSS estiliza a caixa fechada,
+  mas a lista que abre é desenhada pelo sistema. O `color-scheme: dark` no `:root` do `app.css`
+  pede a versão escura dela (e das barras de rolagem). Onde existe o `appearance: base-select`
+  (Chrome), o `app.css` estiliza a lista aberta pelo `::picker(select)`: fundo escuro, borda e
+  cantos de campo, e o item marcado em branco translúcido no lugar do azul do sistema. Nos outros
+  navegadores, a lista continua a do sistema, em versão escura.
 
 ## Comandos úteis
 

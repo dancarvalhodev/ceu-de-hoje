@@ -148,8 +148,11 @@ export default function Layout({ children }) {
   **texto** ("3"), não número.
 - **`event.preventDefault()`** no `onSubmit` impede o envio comum do navegador. Quem envia é o
   `useForm`, em segundo plano.
-- **`window.confirm('Excluir este local?')`** é a caixa nativa do navegador. Devolve `true` ou
-  `false`.
+- **Confirmar antes de excluir:** a `destroy` chama `confirmDelete(nome)`, de
+  `lib/confirmDelete.js`, que abre uma caixa do SweetAlert2 com as cores do tema. Diferente do
+  `window.confirm()`, que trava a página até a resposta, a caixa do SweetAlert2 é assíncrona: a
+  função devolve uma Promise, e a `destroy` espera com `await` (ver "JS que aparece o tempo
+  todo").
 
 ### Estado: `useState`
 
@@ -334,6 +337,7 @@ export default function useVisiblePlanets(latitude, longitude) {
 | `{ ...location, timezone: x }` (spread) | `[...$location, 'timezone' => $x]` |
 | `const { data, errors } = form` (desestruturação) | `['data' => $data, 'errors' => $errors] = $form` |
 | `(event) => setData(...)` (arrow function) | `fn ($event) => ...` |
+| `async function` + `await promessa` | sem par direto: é como um `Http::get()` que libera o navegador enquanto espera, e a linha seguinte só roda com a resposta |
 
 Uma arrow que devolve um objeto direto leva parênteses: `() => ({ ... })`. Sem eles, a `{` seria
 lida como o corpo da função.

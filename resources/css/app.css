@@ -19,10 +19,48 @@
 }
 
 @layer base {
+    /* Native parts the CSS cannot reach, like the open select list and scrollbars, follow this */
+    :root {
+        color-scheme: dark;
+    }
+
     /* The browser's default blue ring is hard to see on the dark gradient */
     :focus-visible {
         outline: 2px solid #ffffff;
         outline-offset: 2px;
+    }
+
+    option {
+        background-color: var(--color-dusk-night);
+    }
+
+    /* Customizable select: the open list follows the theme where the browser allows it */
+    @supports (appearance: base-select) {
+        select,
+        ::picker(select) {
+            appearance: base-select;
+        }
+
+        ::picker(select) {
+            margin-top: 4px;
+            max-height: 18rem;
+            border: 1px solid rgb(255 255 255 / 0.18);
+            border-radius: var(--radius-field);
+            background-color: rgb(20 16 48 / 0.95);
+            color: #ffffff;
+        }
+
+        option {
+            padding: 0.5rem 0.75rem;
+            background-color: transparent;
+        }
+
+        option:hover,
+        option:focus-visible,
+        option:checked {
+            background-color: rgb(255 255 255 / 0.15);
+            outline: none;
+        }
     }
 }
 

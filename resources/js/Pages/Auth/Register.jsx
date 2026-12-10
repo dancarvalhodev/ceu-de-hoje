@@ -16,7 +16,7 @@ export default function Register({ action }) {
     }
 
     return (
-        <section className="glass max-w-sm rounded-card p-6">
+        <section className="glass mx-auto max-w-sm rounded-card p-6">
             <h1 className="text-2xl font-extrabold">Criar conta</h1>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
