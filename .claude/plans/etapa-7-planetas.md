@@ -242,7 +242,7 @@ cronograma.
 ## Progresso
 
 - [x] 1. Estudar a astronomy-engine — confirmada em 2026-12-09
-- [ ] 2. Hook `useVisiblePlanets` — refeita para o céu de agora, aguardando conferência
-- [ ] 3. Lista no painel
+- [x] 2. Hook `useVisiblePlanets` — confirmada em 2026-12-09
+- [ ] 3. Lista no painel — entregue, aguardando conferência
 - [ ] 4. Visível até
 - [ ] 5. Ajustes e testes

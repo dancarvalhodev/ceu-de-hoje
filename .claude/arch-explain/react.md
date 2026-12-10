@@ -251,7 +251,8 @@ Pages/Sky.jsx          ← props do SkyController
 ├─ LocationPicker      ← locations, selectedId, skyUrl
 ├─ aviso ou ScoreCard  ← score
 ├─ CloudCover          ← cloudCover (só se a previsão chegou)
-└─ MoonPhase           ← name, illumination
+├─ MoonPhase           ← name, illumination
+└─ PlanetList          ← planets, do hook useVisiblePlanets (planets.md)
 ```
 
 Pelo [Thinking in React](https://react.dev/learn/thinking-in-react):
@@ -286,6 +287,17 @@ export default function useVisiblePlanets(latitude, longitude) {
 - **Por que não `useEffect`:** ele serve para falar com algo de fora (buscar dados, um timer). Aqui
   o resultado sai na hora, a partir das props. Com `useEffect` + `useState`, a página desenharia
   uma vez vazia e outra cheia, sem ganho nenhum.
+- **Regra dos Hooks: sempre no topo, nunca depois de um `return` condicional**
+  ([docs](https://react.dev/reference/rules/rules-of-hooks)). O React reconhece cada hook pela
+  ordem em que ele é chamado. Se um desenho chamasse o hook e o seguinte não, a ordem se perderia.
+  Por isso a `Sky.jsx` chama `useVisiblePlanets` antes do `return` de "sem locais":
+
+  ```js
+  const planets = useVisiblePlanets(location?.latitude, location?.longitude);
+  ```
+
+  O **`?.`** é o nullsafe do PHP 8 (`$location?->latitude`): sem `location`, dá `undefined` em vez
+  de erro. O hook recebe `undefined` e devolve `[]`.
 - **"Agora" é o momento em que a conta rodou.** Com a página aberta, a lista não se atualiza
   sozinha. Ela é recalculada ao trocar de local ou recarregar a página.
 

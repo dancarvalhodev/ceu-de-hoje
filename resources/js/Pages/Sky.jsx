@@ -2,9 +2,14 @@ import { Link } from '@inertiajs/react';
 import CloudCover from '../Components/CloudCover';
 import LocationPicker from '../Components/LocationPicker';
 import MoonPhase from '../Components/MoonPhase';
+import PlanetList from '../Components/PlanetList';
 import ScoreCard from '../Components/ScoreCard';
+import useVisiblePlanets from '../hooks/useVisiblePlanets';
 
 export default function Sky({ locations, location, score, cloudCover, moon, skyUrl, createLocationUrl }) {
+    // A hook cannot come after an early return; without a location it returns an empty list
+    const planets = useVisiblePlanets(location?.latitude, location?.longitude);
+
     if (locations.length === 0) {
         return (
             <>
@@ -42,6 +47,10 @@ export default function Sky({ locations, location, score, cloudCover, moon, skyU
                 {cloudCover !== null && <CloudCover cloudCover={cloudCover} />}
                 <MoonPhase name={moon.name} illumination={moon.illumination} />
             </dl>
+
+            <div className="mt-6">
+                <PlanetList planets={planets} />
+            </div>
         </>
     );
 }

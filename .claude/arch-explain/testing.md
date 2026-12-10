@@ -94,6 +94,8 @@ test.each([
 - **`screen.getByText()`** acha o elemento pelo texto, como o usuário o veria. Falha se não achar.
 - **`toBeInTheDocument()`** vem do pacote `jest-dom`.
 - **`test.each`** é o `->with([...])` do Pest.
+- **`within(elemento)`** procura só dentro daquele elemento. O `PlanetList.test.jsx` usa para
+  conferir que "a olho nu" está no item de Júpiter, e não em outro.
 - **O teste fica ao lado do componente:** `ScoreCard.jsx` e `ScoreCard.test.jsx`.
 
 **Pest × Vitest:** o Pest confere o que o servidor manda (as props). O Vitest confere o que o

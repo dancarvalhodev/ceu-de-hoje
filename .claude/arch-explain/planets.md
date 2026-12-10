@@ -9,8 +9,9 @@ nu ou só com telescópio, e até que horas cada um continua visível.
 A conta roda **no navegador**, com a biblioteca [astronomy-engine](https://github.com/cosinekitty/astronomy):
 
 - **versão 2.1.19**, licença MIT, sem dependências;
-- **tamanho:** a documentação fala em menos de 120 KB minificado. O peso real no nosso bundle é
-  medido na etapa 3, quando a página passa a usar o hook;
+- **tamanho:** a documentação fala em menos de 120 KB minificado. No nosso build, o chunk da
+  página `Sky` foi de 2,75 kB para 53 kB (23 kB com gzip): o Vite leva só as partes da biblioteca
+  que usamos. Como cada página tem o próprio chunk, o peso só é baixado na "Céu agora";
 - **precisão:** até 1 minuto de arco (1/60 de grau) de diferença para as efemérides da NASA.
   Para olhar o céu, sobra.
 
@@ -87,12 +88,12 @@ e o `Date` fica em `.date`. Com `limitDays` negativo, procura para trás.
   função pura. Devolve `[{ body: 'Jupiter', name: 'Júpiter', altitude: 43.4, nakedEye: true }]`,
   na ordem do sistema solar.
 - **`resources/js/hooks/useVisiblePlanets.js`:** chama a função com `new Date()` dentro de um
-  `useMemo` (`react.md`).
+  `useMemo` (`react.md`). Sem latitude ou longitude, devolve `[]`.
+- **`Pages/Sky.jsx`** chama o hook no topo, antes do `return` de "sem locais", e passa a lista ao
+  **`Components/PlanetList.jsx`**, que só desenha: o nome e "a olho nu" ou "com telescópio", ou
+  "Nenhum planeta acima do horizonte agora.".
 - **Testes:** `visiblePlanets.test.js` compara com o [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/)
   em São Paulo, num instante de dia e outro de noite (`testing.md`).
-
-O componente `PlanetList` entra na etapa 3 do plano `.claude/plans/etapa-7-planetas.md`.
-
 ## Pegadinhas
 
 - **Sinais das coordenadas.** Sul e oeste são negativos: São Paulo é `-23.55, -46.63`. Trocar o

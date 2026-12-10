@@ -21,6 +21,12 @@ describe('useVisiblePlanets', () => {
         expect(result.current).toEqual(visiblePlanets(-23.55, -46.63, NOW));
     });
 
+    test('returns an empty list when there is no location', () => {
+        const { result } = renderHook(() => useVisiblePlanets(undefined, undefined));
+
+        expect(result.current).toEqual([]);
+    });
+
     test('does not recalculate when the page redraws with the same location', () => {
         const { result, rerender } = renderHook(() => useVisiblePlanets(-23.55, -46.63));
         const firstResult = result.current;
