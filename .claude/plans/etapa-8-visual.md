@@ -248,8 +248,8 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
 
 ## Progresso
 
-- [ ] 1. Tokens do tema — entregue, aguardando conferência
-- [ ] 2. Fundo em gradiente pela nota
+- [x] 1. Tokens do tema — confirmada em 2026-12-10
+- [x] 2. Fundo em gradiente pela nota — confirmada em 2026-12-10
 - [ ] 3a. A "Céu agora"
 - [ ] 3b. As outras telas
 - [ ] 4. E-mail

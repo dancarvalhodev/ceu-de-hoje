@@ -67,6 +67,36 @@ ficava no `tailwind.config.js`.
 - O Tailwind só coloca a classe no CSS final quando ela aparece em algum arquivo. Até a etapa 3,
   nenhum componente usa `glass`.
 
+### O fundo pela nota
+
+```
+Layout.jsx
+├─ <div aria-hidden fixed -z-10>   três camadas empilhadas, uma por faixa
+│    sky-good | sky-fair | sky-poor   só a da faixa atual com opacity-100
+├─ menu
+└─ <main>
+
+faixa = skyBand(usePage().props.score)   (resources/js/lib/skyBand.js)
+```
+
+| Faixa | Nota | Gradiente (`@utility` no `app.css`) |
+|---|---|---|
+| `good` | 7 ou mais, ou sem nota | `#C2552E` → `#8A3A7E` → `#3B2A78` → `#141A40` (o mockup) |
+| `fair` | 4 a 6,9 | `#7A4A8E` → `#4F3A86` → `#2E2A6A` → `#141A40` |
+| `poor` | abaixo de 4 | `#4B5568` → `#353D55` → `#1E2438` |
+
+- **O `Layout` lê a nota das props da página.** O `usePage().props` traz as props da página
+  atual, não só as compartilhadas. Só a "Céu agora" manda `score`; nas outras telas ele não
+  existe e a faixa é `good`. Nenhum estado novo, nenhum evento entre página e layout.
+- **Por que três camadas:** o CSS não anima a troca de um gradiente por outro. Com uma camada por
+  faixa, trocar de faixa é trocar a `opacity`, que o navegador anima em 600 ms
+  (`transition-opacity duration-600`).
+- **"Reduzir movimento":** `motion-reduce:transition-none` desliga a animação quando o sistema
+  pede `prefers-reduced-motion`. A troca fica instantânea.
+- **O menu** marca a página atual com a pílula de vidro escuro e `aria-current="page"`. Quem
+  decide é o `MenuLink`: compara o caminho do link com o `usePage().url`. "Meus locais" também
+  fica ativo em `/locations/3/edit`.
+
 ### Contraste (WCAG AA)
 
 O AA pede **4,5:1** para texto normal e **3:1** para texto grande (24 px, ou 18,66 px em
@@ -81,6 +111,10 @@ negrito). Valores calculados pela fórmula de luminância das WCAG para cada par
 | `#8A3A7E` direto | 7,03 ✓ | 5,96 ✓ | 5,49 ✓ |
 | `#3B2A78` direto | 11,74 ✓ | 9,95 ✓ | 9,16 ✓ |
 | `#141A40` direto | 16,78 ✓ | 14,22 ✓ | 13,09 ✓ |
+| `#7A4A8E` direto (topo da faixa razoável) | 6,57 ✓ | 5,57 ✓ | 5,12 ✓ |
+| `#4F3A86` direto | 9,20 ✓ | 7,80 ✓ | 7,18 ✓ |
+| `#4B5568` direto (topo da faixa ruim) | 7,50 ✓ | 6,36 ✓ | 5,86 ✓ |
+| `#353D55` direto | 10,77 ✓ | 9,13 ✓ | 8,40 ✓ |
 
 Daí as regras:
 
@@ -90,6 +124,10 @@ Daí as regras:
 - **Dentro do vidro, qualquer um dos três tons passa.**
 
 ## Pegadinhas
+
+- **Nome de classe montado com texto não funciona.** `` `sky-${band}` `` não aparece escrito no
+  código, então o Tailwind não gera a classe. Por isso o `Layout` tem a lista `BACKGROUNDS` com
+  os nomes completos (`'sky-good'`...). Vale para qualquer classe do Tailwind.
 
 - **Cor nova fora do `@theme`** (`bg-[#C2552E]`) funciona, mas espalha o valor pelo código.
   Prefira criar o token.

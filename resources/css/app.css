@@ -18,6 +18,24 @@
     --radius-field: 12px;
 }
 
+@utility sky-good {
+    background-image: linear-gradient(
+        to bottom,
+        var(--color-dusk-orange) 0%,
+        var(--color-dusk-plum) 38%,
+        var(--color-dusk-indigo) 68%,
+        var(--color-dusk-night) 100%
+    );
+}
+
+@utility sky-fair {
+    background-image: linear-gradient(to bottom, #7a4a8e 0%, #4f3a86 40%, #2e2a6a 70%, var(--color-dusk-night) 100%);
+}
+
+@utility sky-poor {
+    background-image: linear-gradient(to bottom, #4b5568 0%, #353d55 45%, #1e2438 100%);
+}
+
 @utility glass {
     border: 1px solid rgb(255 255 255 / 0.18);
     /* Without blur the glass would let the orange through, so it starts more opaque */

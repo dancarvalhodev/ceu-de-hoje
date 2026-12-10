@@ -119,6 +119,25 @@ const { result } = renderHook(() => useVisiblePlanets(-23.55, -46.63));
   JPL Horizons da NASA, aceitando uma diferença pequena (0,5° na altura). Duas fontes nunca dão
   o mesmo número até a última casa.
 
+### Componente que usa o Inertia: `vi.mock`
+
+O `Layout` chama `usePage()` e desenha `<Link>`, que só funcionam dentro de um app Inertia de
+verdade. O `Layout.test.jsx` troca o pacote inteiro por uma versão de mentira:
+
+```js
+vi.mock('@inertiajs/react', () => ({
+    usePage: vi.fn(),
+    Link: ({ href, className, children }) => <a href={href} className={className}>{children}</a>,
+}));
+
+usePage.mockReturnValue({ url: '/sky', props: { score: 8.4, ... } });
+```
+
+- **`vi.mock`** é o `Http::fake()` do Vitest, só que para um módulo JS: todo `import` daquele
+  pacote recebe a versão do teste.
+- **`vi.fn()` + `mockReturnValue`** define o que o `usePage()` devolve em cada teste, como um
+  `Http::fake([...])` com a resposta de cada cenário.
+
 ### Configuração do Vitest
 
 - **`vitest.config.js`:** o plugin do React, o ambiente `jsdom` e só os arquivos

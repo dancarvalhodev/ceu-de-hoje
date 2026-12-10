@@ -115,6 +115,11 @@ export default function Layout({ children }) {
   precisa declarar.
 - **`usePage().props`** lê as props da página atual, inclusive as que valem para todas (usuário,
   faixa verde, URLs do menu). É o `View::share()` lido do lado do React.
+- **O layout também enxerga as props próprias da página.** O fundo lê `usePage().props.score`,
+  que só a "Céu agora" manda (`visual.md`). Sem `useState` e sem a página avisar o layout: quando
+  a página muda, o layout redesenha com as props novas.
+- **`usePage().url`** é o caminho da página atual (`/sky?location=3`). O `MenuLink` usa para
+  marcar o item ativo do menu com `aria-current="page"`, como um `request()->is('sky')` no Blade.
 
 ### Navegar: `<Link>` e `router`
 
