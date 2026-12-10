@@ -138,6 +138,13 @@ campos e botões usam três classes próprias do `app.css`, feitas com `@utility
 - Todos com `aria-hidden="true"`: são decoração, o texto ao lado já diz o que é.
 - Nada de emoji.
 
+### Favicon
+
+`public/favicon.svg`: quadrado de cantos arredondados com o gradiente da faixa boa, lua crescente
+e uma estrela em branco, preenchidas (um traço fino sumiria em 16 px). A casca `app.blade.php` o
+liga com `<link rel="icon" type="image/svg+xml">`. Como está em `public/`, o Caddy serve direto,
+em dev e em produção.
+
 ### Caixa de confirmação (SweetAlert2)
 
 - `lib/confirmDelete.js` abre a caixa "Excluir este local?" com `buttonsStyling: false` e
