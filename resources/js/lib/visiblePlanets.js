@@ -16,20 +16,25 @@ export function visiblePlanets(latitude, longitude, date) {
     const observer = new Observer(latitude, longitude, 0);
     const isNight = altitudeAt(Body.Sun, observer, date) < 0;
     const visible = [];
+    const hidden = [];
 
     for (const planet of PLANETS) {
         const altitude = altitudeAt(planet.body, observer, date);
-        if (altitude >= MINIMUM_ALTITUDE) {
-            visible.push({
-                body: planet.body,
-                name: planet.name,
-                altitude,
-                nakedEye: isNight && planet.brightEnoughForNakedEye,
-            });
+        const result = { body: planet.body, name: planet.name, altitude, visibility: 'none' };
+
+        if (altitude < MINIMUM_ALTITUDE) {
+            hidden.push(result);
+            continue;
         }
+
+        result.visibility = 'telescope';
+        if (isNight && planet.brightEnoughForNakedEye) {
+            result.visibility = 'naked-eye';
+        }
+        visible.push(result);
     }
 
-    return visible;
+    return [...visible, ...hidden];
 }
 
 function altitudeAt(body, observer, date) {

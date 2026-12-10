@@ -10,9 +10,10 @@ telescópio) e até que horas cada um continua visível. O cálculo roda no nave
 astronomy-engine, dentro do hook `useVisiblePlanets`.
 
 Pronto quando:
-- a "Céu agora" lista os planetas que estão a 10° ou mais acima do horizonte agora, a qualquer
-  hora do dia;
-- cada planeta diz "a olho nu" ou "com telescópio" e "visível até HH:MM", no fuso do local;
+- a "Céu agora" lista sempre os sete planetas, primeiro os que estão a 10° ou mais acima do
+  horizonte agora, a qualquer hora do dia;
+- cada planeta diz "a olho nu", "com telescópio" ou "não visível de nenhuma forma", e os visíveis
+  dizem "visível até HH:MM", no fuso do local;
 - trocar de local pelo seletor recalcula a lista;
 - o cálculo tem testes no Vitest, com datas e locais fixos comparados a valores de referência;
 - Pint, Larastan, Pest e Vitest verdes.
@@ -65,12 +66,16 @@ Pages/Sky.jsx               a página                    ← location ganha lati
   Netuno (decisão 3).
 - **No céu agora:** altura de 10° ou mais neste instante, com a correção de refração da
   atmosfera (decisão 1).
-- **Como ver** (decisão 12): com o sol abaixo do horizonte, Mercúrio a Saturno são "a olho nu".
-  De dia, todos são "com telescópio". Urano e Netuno são sempre "com telescópio".
+- **Como ver** (decisões 12 e 13): abaixo de 10°, "não visível de nenhuma forma". A 10° ou mais,
+  com o sol abaixo do horizonte, Mercúrio a Saturno são "a olho nu". De dia, todos são "com
+  telescópio". Urano e Netuno são sempre "com telescópio".
+- **Ordem:** os visíveis primeiro, depois os outros, cada grupo na ordem do sistema solar.
 - **Visível até** (etapa 4, decisão 4): um laço avança de 10 em 10 minutos a partir de agora e
   guarda o primeiro instante em que o planeta cai abaixo de 10°.
-- **Resultado:** `[{ body: 'Jupiter', name: 'Júpiter', altitude: 43.4, nakedEye: true }]`, e na
-  etapa 4 também `visibleUntil: Date`. A função devolve `Date`. Quem formata a hora é o
+- **Resultado:** os sete, como
+  `{ body: 'Jupiter', name: 'Júpiter', altitude: 43.4, visibility: 'naked-eye' }`, com
+  `visibility` valendo `'naked-eye'`, `'telescope'` ou `'none'`. Na etapa 4, os visíveis ganham
+  `visibleUntil: Date`. A função devolve `Date`. Quem formata a hora é o
   componente, no fuso do local, como os números da etapa 6.
 
 ## Versões
@@ -109,6 +114,10 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 12. **"A olho nu" ou "com telescópio"** em cada planeta (decidida durante a etapa 2), pela regra
     da seção "O cálculo". O sol "abaixo do horizonte" é a altura do centro dele, com refração,
     menor que 0°.
+13. **Listar sempre os sete planetas** (decidida durante a etapa 3, em 2026-12-10). Um planeta
+    abaixo de 10° fica no fim da lista, em cinza, com "não visível de nenhuma forma". Antes ele
+    sumia, e o usuário não sabia por que Saturno não aparecia. Sem info box: o próprio item
+    explica. A mensagem de lista vazia sai, porque a lista nunca fica vazia.
 
 ### Propostas do plano (aprovadas pelo dev em 2026-12-09)
 
@@ -185,11 +194,12 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 
 3. **`Components/PlanetList.jsx`.**
    - Recebe `planets` e desenha a lista sob o título "Planetas no céu agora": o nome em
-     português e "a olho nu" ou "com telescópio".
-   - Lista vazia: "Nenhum planeta acima do horizonte agora."
+     português e "a olho nu", "com telescópio" ou, em cinza, "não visível de nenhuma forma"
+     (decisão 13).
+   - A função passa a devolver os sete planetas, com `visibility` no lugar do `nakedEye`.
    - **`Sky.jsx`** chama `useVisiblePlanets(location.latitude, location.longitude)` e põe o
      `PlanetList` abaixo dos cards (decisão 7).
-   - **Teste:** `PlanetList.test.jsx` com um array fixo e com a lista vazia.
+   - **Teste:** `PlanetList.test.jsx` com um planeta de cada estado, e o cinza no não visível.
    - **Medir o bundle:** `just npm run build`, comparando o chunk da `Sky` com o de antes
      (2,75 kB, 0,98 kB gzip), e anotar no `planets.md`.
 
@@ -199,8 +209,8 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 ### Sessão 4: visível até
 
 4. **Até que horas cada planeta fica visível.**
-   - A função ganha `visibleUntil`: o primeiro instante, de 10 em 10 minutos a partir de agora,
-     em que o planeta cai abaixo de 10° (decisão 4).
+   - Os planetas visíveis ganham `visibleUntil`: o primeiro instante, de 10 em 10 minutos a
+     partir de agora, em que o planeta cai abaixo de 10° (decisão 4).
    - O `PlanetList` recebe `timezone` e mostra "visível até 21h40" com `Intl.DateTimeFormat`
      (`pt-BR`, `timeZone` do local).
    - **Testes:**
@@ -215,7 +225,7 @@ Pages/Sky.jsx               a página                    ← location ganha lati
 5. **Casos de borda e documentação.**
    - **Testes que faltarem:**
      - um local no hemisfério norte;
-     - um instante sem nenhum planeta a 10° ou mais;
+     - um instante sem nenhum planeta a 10° ou mais: os sete como "não visível de nenhuma forma";
      - o limite do "a olho nu": o sol logo acima e logo abaixo do horizonte.
    - **Revisão pelo Thinking in React:** nenhum `useState` novo, e o `PlanetList` só de
      apresentação.
@@ -234,7 +244,7 @@ cronograma.
 - Planetas no e-mail do alerta, Lua e estrelas.
 - Direção no céu (azimute) na lista. O `planets.md` explica o azimute, mas a tela não o mostra.
 - Atualizar a lista sozinha com a página aberta (proposta 11).
-- "Melhor horário" (ponto mais alto) e planetas que ainda vão nascer (decisão 4).
+- "Melhor horário" (ponto mais alto) e "nasce às HH:MM" para os planetas não visíveis (decisão 4).
 - Diferenciar o brilho no céu de dia: no telescópio, de dia, na prática só Vênus, Júpiter e às
   vezes Marte aparecem.
 - Deploy na Oracle.

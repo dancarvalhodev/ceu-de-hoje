@@ -3,26 +3,29 @@ import { describe, expect, test } from 'vitest';
 import PlanetList from './PlanetList';
 
 const PLANETS = [
-    { body: 'Jupiter', name: 'Júpiter', altitude: 43.4, nakedEye: true },
-    { body: 'Uranus', name: 'Urano', altitude: 38.3, nakedEye: false },
+    { body: 'Jupiter', name: 'Júpiter', altitude: 43.4, visibility: 'naked-eye' },
+    { body: 'Uranus', name: 'Urano', altitude: 38.3, visibility: 'telescope' },
+    { body: 'Saturn', name: 'Saturno', altitude: -0.6, visibility: 'none' },
 ];
 
 describe('PlanetList', () => {
-    test('shows each planet with how to see it', () => {
+    test.each([
+        [0, 'Júpiter', 'a olho nu'],
+        [1, 'Urano', 'com telescópio'],
+        [2, 'Saturno', 'não visível de nenhuma forma'],
+    ])('item %s shows %s as "%s"', (index, name, label) => {
+        render(<PlanetList planets={PLANETS} />);
+
+        const item = screen.getAllByRole('listitem')[index];
+        expect(within(item).getByText(name)).toBeInTheDocument();
+        expect(within(item).getByText(label)).toBeInTheDocument();
+    });
+
+    test('a planet that cannot be seen is grayed out', () => {
         render(<PlanetList planets={PLANETS} />);
 
         const items = screen.getAllByRole('listitem');
-        expect(items).toHaveLength(2);
-        expect(within(items[0]).getByText('Júpiter')).toBeInTheDocument();
-        expect(within(items[0]).getByText('a olho nu')).toBeInTheDocument();
-        expect(within(items[1]).getByText('Urano')).toBeInTheDocument();
-        expect(within(items[1]).getByText('com telescópio')).toBeInTheDocument();
-    });
-
-    test('says so when no planet is above the horizon', () => {
-        render(<PlanetList planets={[]} />);
-
-        expect(screen.getByText('Nenhum planeta acima do horizonte agora.')).toBeInTheDocument();
-        expect(screen.queryByRole('list')).not.toBeInTheDocument();
+        expect(items[0]).not.toHaveClass('text-slate-500');
+        expect(items[2]).toHaveClass('text-slate-500');
     });
 });

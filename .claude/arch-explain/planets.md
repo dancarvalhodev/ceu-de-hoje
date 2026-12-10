@@ -2,9 +2,9 @@
 
 ## O que é
 
-A lista de planetas da tela "Céu agora" (etapa 7 do cronograma). Para cada local, ela mostra os
-planetas que estão altos o bastante **agora**, a qualquer hora do dia, se dá para vê-los a olho
-nu ou só com telescópio, e até que horas cada um continua visível.
+A lista de planetas da tela "Céu agora" (etapa 7 do cronograma). Para cada local, ela mostra
+sempre os sete planetas e diz, para **agora**, a qualquer hora do dia, se dá para ver cada um a
+olho nu, só com telescópio ou de nenhuma forma, e até que horas os visíveis continuam no céu.
 
 A conta roda **no navegador**, com a biblioteca [astronomy-engine](https://github.com/cosinekitty/astronomy):
 
@@ -73,8 +73,10 @@ e o `Date` fica em `.date`. Com `limitDays` negativo, procura para trás.
 
 ### A lista (decisões da etapa 7)
 
-- **Planetas:** os sete além da Terra.
-- **No céu agora:** 10° de altura ou mais neste instante, com refração.
+- **Planetas:** os sete além da Terra, sempre listados. Os visíveis vêm primeiro.
+- **No céu agora:** 10° de altura ou mais neste instante, com refração. Abaixo disso, o planeta
+  aparece em cinza como "não visível de nenhuma forma": já se pôs, ainda não nasceu ou está baixo
+  demais.
 - **A olho nu ou com telescópio:** com o sol abaixo do horizonte (altura menor que 0°), Mercúrio,
   Vênus, Marte, Júpiter e Saturno são "a olho nu". De dia, todos são "com telescópio". Urano e
   Netuno são sempre "com telescópio".
@@ -85,13 +87,15 @@ e o `Date` fica em `.date`. Com `limitDays` negativo, procura para trás.
 ### No código
 
 - **`resources/js/lib/visiblePlanets.js`:** `visiblePlanets(latitude, longitude, date)`, uma
-  função pura. Devolve `[{ body: 'Jupiter', name: 'Júpiter', altitude: 43.4, nakedEye: true }]`,
-  na ordem do sistema solar.
+  função pura. Devolve os sete, como
+  `{ body: 'Jupiter', name: 'Júpiter', altitude: 43.4, visibility: 'naked-eye' }`, com
+  `visibility` valendo `'naked-eye'`, `'telescope'` ou `'none'`. Os visíveis vêm primeiro, cada
+  grupo na ordem do sistema solar.
 - **`resources/js/hooks/useVisiblePlanets.js`:** chama a função com `new Date()` dentro de um
   `useMemo` (`react.md`). Sem latitude ou longitude, devolve `[]`.
 - **`Pages/Sky.jsx`** chama o hook no topo, antes do `return` de "sem locais", e passa a lista ao
-  **`Components/PlanetList.jsx`**, que só desenha: o nome e "a olho nu" ou "com telescópio", ou
-  "Nenhum planeta acima do horizonte agora.".
+  **`Components/PlanetList.jsx`**, que só desenha: o nome e o texto de cada `visibility`, tirado
+  de um objeto `VISIBILITY_LABELS` (como um array associativo do PHP), com o não visível em cinza.
 - **Testes:** `visiblePlanets.test.js` compara com o [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/)
   em São Paulo, num instante de dia e outro de noite (`testing.md`).
 ## Pegadinhas
