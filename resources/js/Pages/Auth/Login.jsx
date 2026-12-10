@@ -14,12 +14,12 @@ export default function Login({ action }) {
     }
 
     return (
-        <>
-            <h1 className="text-2xl font-bold">Entrar</h1>
+        <section className="glass max-w-sm rounded-card p-6">
+            <h1 className="text-2xl font-extrabold">Entrar</h1>
 
-            <form onSubmit={handleSubmit} className="mt-6 max-w-sm space-y-4">
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 <div>
-                    <label htmlFor="email" className="block text-sm">E-mail</label>
+                    <label htmlFor="email" className="block text-sm text-haze">E-mail</label>
                     <input
                         id="email"
                         type="email"
@@ -27,32 +27,28 @@ export default function Login({ action }) {
                         onChange={(event) => setData('email', event.target.value)}
                         required
                         autoFocus
-                        className="mt-1 w-full rounded border border-slate-700 bg-slate-900 px-3 py-2"
+                        className="field"
                     />
-                    {errors.email && <p className="mt-1 text-sm text-red-400">{errors.email}</p>}
+                    {errors.email && <p className="field-error">{errors.email}</p>}
                 </div>
 
                 <div>
-                    <label htmlFor="password" className="block text-sm">Senha</label>
+                    <label htmlFor="password" className="block text-sm text-haze">Senha</label>
                     <input
                         id="password"
                         type="password"
                         value={data.password}
                         onChange={(event) => setData('password', event.target.value)}
                         required
-                        className="mt-1 w-full rounded border border-slate-700 bg-slate-900 px-3 py-2"
+                        className="field"
                     />
-                    {errors.password && <p className="mt-1 text-sm text-red-400">{errors.password}</p>}
+                    {errors.password && <p className="field-error">{errors.password}</p>}
                 </div>
 
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="w-full rounded bg-indigo-600 px-4 py-3 font-semibold hover:bg-indigo-500 disabled:opacity-50 sm:w-auto sm:py-2"
-                >
+                <button type="submit" disabled={processing} className="button-primary">
                     Entrar
                 </button>
             </form>
-        </>
+        </section>
     );
 }

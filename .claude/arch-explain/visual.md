@@ -111,6 +111,26 @@ faixa = skyBand(usePage().props.score)   (resources/js/lib/skyBand.js)
 - **`LocationPicker`:** o `<select>` em `rounded-field` com fundo `bg-white/10`. As `<option>`
   levam `bg-dusk-night`, porque a lista aberta usa o fundo do sistema e o texto branco sumiria.
 
+### Formulários e as outras telas
+
+Home, login, registro, lista e formulário de local ficam num cartão `glass rounded-card`. Os
+campos e botões usam três classes próprias do `app.css`, feitas com `@utility` + `@apply`:
+
+| Classe | Para quê | Por dentro |
+|---|---|---|
+| `field` | `<input>` e `<select>` | `rounded-field`, borda `white/25`, fundo `white/10`, texto branco, placeholder `white/70` |
+| `field-error` | mensagem de validação | `text-sm text-red-200` |
+| `button-primary` | botão principal e "Novo local" | pílula branca com texto `dusk-indigo`, largura total no celular |
+
+- **`@apply` dentro de `@utility`** junta classes do Tailwind numa só
+  ([docs](https://tailwindcss.com/docs/functions-and-directives#apply-directive)). É como um
+  componente Blade anônimo que só carrega classes: muda num lugar, vale em todos os campos.
+- **Erro em `red-200`, não `red-400`:** sobre o vidro no topo laranja, o `red-400` fica perto de
+  4:1 e reprova no AA. O `red-200` passa de 6:1.
+- **Botão branco com texto índigo:** `#3B2A78` sobre branco dá 11,7:1.
+- **A faixa de status** (`flash.status`) é um cartão de vidro com uma borda verde à esquerda e
+  `role="status"`, para o leitor de tela anunciar a mensagem.
+
 ### Ícones (`Components/icons/`)
 
 - SVG escrito à mão, `viewBox="0 0 24 24"`, `stroke="currentColor"`, `strokeWidth="1.5"` e

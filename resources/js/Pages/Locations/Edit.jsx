@@ -2,8 +2,8 @@ import LocationForm from '../../Components/LocationForm';
 
 export default function Edit({ location, timezones, action }) {
     return (
-        <>
-            <h1 className="text-2xl font-bold">Editar local</h1>
+        <section className="glass max-w-md rounded-card p-6">
+            <h1 className="text-2xl font-extrabold">Editar local</h1>
 
             <LocationForm
                 location={location}
@@ -12,6 +12,6 @@ export default function Edit({ location, timezones, action }) {
                 method="put"
                 submitLabel="Salvar"
             />
-        </>
+        </section>
     );
 }

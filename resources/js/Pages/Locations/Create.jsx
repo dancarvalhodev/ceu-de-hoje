@@ -2,8 +2,8 @@ import LocationForm from '../../Components/LocationForm';
 
 export default function Create({ location, timezones, action }) {
     return (
-        <>
-            <h1 className="text-2xl font-bold">Novo local</h1>
+        <section className="glass max-w-md rounded-card p-6">
+            <h1 className="text-2xl font-extrabold">Novo local</h1>
 
             <LocationForm
                 location={location}
@@ -13,6 +13,6 @@ export default function Create({ location, timezones, action }) {
                 submitLabel="Cadastrar"
                 detectTimezone
             />
-        </>
+        </section>
     );
 }

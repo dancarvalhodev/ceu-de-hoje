@@ -36,6 +36,18 @@
     background-image: linear-gradient(to bottom, #4b5568 0%, #353d55 45%, #1e2438 100%);
 }
 
+@utility field {
+    @apply mt-1 w-full rounded-field border border-white/25 bg-white/10 px-3 py-2.5 text-white placeholder:text-white/70;
+}
+
+@utility field-error {
+    @apply mt-1 text-sm text-red-200;
+}
+
+@utility button-primary {
+    @apply w-full rounded-full bg-white px-5 py-3 font-semibold text-dusk-indigo hover:bg-mist disabled:opacity-50 sm:w-auto;
+}
+
 @utility glass {
     border: 1px solid rgb(255 255 255 / 0.18);
     /* Without blur the glass would let the orange through, so it starts more opaque */

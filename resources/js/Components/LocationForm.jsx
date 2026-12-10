@@ -51,9 +51,9 @@ export default function LocationForm({ location, timezones, action, method, subm
     }
 
     return (
-        <form onSubmit={handleSubmit} className="mt-6 max-w-md space-y-4">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-                <label htmlFor="name" className="block text-sm">Nome</label>
+                <label htmlFor="name" className="block text-sm text-haze">Nome</label>
                 <input
                     id="name"
                     type="text"
@@ -62,14 +62,14 @@ export default function LocationForm({ location, timezones, action, method, subm
                     required
                     autoFocus
                     placeholder="Ex.: Sítio em Cunha"
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-900 px-3 py-2"
+                    className="field"
                 />
-                {errors.name && <p className="mt-1 text-sm text-red-400">{errors.name}</p>}
+                {errors.name && <p className="field-error">{errors.name}</p>}
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label htmlFor="latitude" className="block text-sm">Latitude</label>
+                    <label htmlFor="latitude" className="block text-sm text-haze">Latitude</label>
                     <input
                         id="latitude"
                         type="number"
@@ -80,13 +80,13 @@ export default function LocationForm({ location, timezones, action, method, subm
                         onChange={(event) => setData('latitude', event.target.value)}
                         required
                         placeholder="-23.074"
-                        className="mt-1 w-full rounded border border-slate-700 bg-slate-900 px-3 py-2"
+                        className="field"
                     />
-                    {errors.latitude && <p className="mt-1 text-sm text-red-400">{errors.latitude}</p>}
+                    {errors.latitude && <p className="field-error">{errors.latitude}</p>}
                 </div>
 
                 <div>
-                    <label htmlFor="longitude" className="block text-sm">Longitude</label>
+                    <label htmlFor="longitude" className="block text-sm text-haze">Longitude</label>
                     <input
                         id="longitude"
                         type="number"
@@ -97,40 +97,36 @@ export default function LocationForm({ location, timezones, action, method, subm
                         onChange={(event) => setData('longitude', event.target.value)}
                         required
                         placeholder="-44.959"
-                        className="mt-1 w-full rounded border border-slate-700 bg-slate-900 px-3 py-2"
+                        className="field"
                     />
-                    {errors.longitude && <p className="mt-1 text-sm text-red-400">{errors.longitude}</p>}
+                    {errors.longitude && <p className="field-error">{errors.longitude}</p>}
                 </div>
             </div>
 
             <div>
-                <button type="button" onClick={fillWithCurrentPosition} className="py-2 text-sm text-indigo-400 hover:underline">
+                <button type="button" onClick={fillWithCurrentPosition} className="py-2 text-sm font-semibold underline">
                     Usar minha localização
                 </button>
-                <p className="mt-1 text-sm text-slate-400">{geolocationStatus}</p>
+                <p className="mt-1 text-sm text-mist">{geolocationStatus}</p>
             </div>
 
             <div>
-                <label htmlFor="timezone" className="block text-sm">Fuso horário</label>
+                <label htmlFor="timezone" className="block text-sm text-haze">Fuso horário</label>
                 <select
                     id="timezone"
                     value={data.timezone}
                     onChange={(event) => setData('timezone', event.target.value)}
                     required
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-900 px-3 py-2"
+                    className="field"
                 >
                     {timezones.map((timezone) => (
-                        <option key={timezone} value={timezone}>{timezone}</option>
+                        <option key={timezone} value={timezone} className="bg-dusk-night">{timezone}</option>
                     ))}
                 </select>
-                {errors.timezone && <p className="mt-1 text-sm text-red-400">{errors.timezone}</p>}
+                {errors.timezone && <p className="field-error">{errors.timezone}</p>}
             </div>
 
-            <button
-                type="submit"
-                disabled={processing}
-                className="w-full rounded bg-indigo-600 px-4 py-3 font-semibold hover:bg-indigo-500 disabled:opacity-50 sm:w-auto sm:py-2"
-            >
+            <button type="submit" disabled={processing} className="button-primary">
                 {submitLabel}
             </button>
         </form>
