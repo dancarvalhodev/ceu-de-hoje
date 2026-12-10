@@ -2,6 +2,16 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Testing\AssertableInertia as Assert;
+
+test('a guest opens the register page with the URL to send the form', function () {
+    $response = $this->get(route('register'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Auth/Register')
+        ->where('action', route('register.store'))
+    );
+});
 
 test('a visitor registers and is logged in', function () {
     $response = $this->post(route('register.store'), [

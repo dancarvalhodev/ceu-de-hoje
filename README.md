@@ -10,7 +10,9 @@ olhar para cima. No ar em **https://ceudehoje.danielcarvalho.dev**.
 - **Cadastro de locais:** cada usuário cadastra de onde observa (nome, latitude, longitude e fuso
   horário), digitando ou com o botão "Usar minha localização".
 - **Tela "Céu agora":** uma pontuação de observabilidade de 0 a 10 para o local, com a cobertura
-  de nuvens do momento e a fase da lua.
+  de nuvens do momento e a fase da lua. O fundo muda de cor com a pontuação.
+- **Planetas no céu agora:** os sete planetas, cada um marcado como visível a olho nu, com
+  telescópio ou de nenhuma forma naquele momento. O cálculo roda no navegador.
 - **Alerta diário:** todo dia às 20h (horário de São Paulo), um e-mail para quem tem um local com
   pontuação 7 ou mais.
 
@@ -37,7 +39,9 @@ As nuvens vêm da API do Open-Meteo; a iluminação da lua é calculada localmen
 
 ## Stack
 
-- **Laravel 13** com **PHP 8.5**, telas em **Blade**
+- **Laravel 13** com **PHP 8.5**
+- Telas em **React 19** com **Inertia**, **Tailwind CSS 4** e **Vite**; testes com **Vitest**
+- **astronomy-engine** (posição dos planetas) e **SweetAlert2** (confirmações)
 - **MySQL** e **Redis** (sessão, cache e fila)
 - **Caddy**, **Docker Compose** e **just** para os comandos
 - **Pest**, **Pint** e **Larastan**
@@ -71,9 +75,3 @@ Caddy, para ARM) são publicadas no GitHub Container Registry, e o workflow entr
 por SSH para baixar as imagens e subir a versão nova com Docker Compose. A migração roda na subida
 do container PHP, e o próprio Caddy do app cuida do HTTPS. O passo a passo para montar o servidor
 está em [`docs/deploy.md`](docs/deploy.md).
-
-## Próximos passos
-
-- React com Inertia, começando pela tela de cadastro de local.
-- Painel "Céu agora" em React.
-- Planetas visíveis à noite, com o melhor horário para cada um.

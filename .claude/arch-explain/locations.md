@@ -2,74 +2,100 @@
 
 ## O que é
 
-O lugar de onde o usuário observa o céu: nome, latitude, longitude e fuso (IANA, ex.:
-`America/Sao_Paulo`). Um usuário tem vários locais (`hasMany`); cada local pertence a um usuário.
+O lugar de onde o usuário observa o céu: nome, latitude, longitude e fuso (no formato IANA, como
+`America/Sao_Paulo`).
+
+- Um usuário tem vários locais (`hasMany`).
+- Cada local pertence a um usuário (`belongsTo`).
 
 ## Analogia
 
-Os **endereços salvos num app de entrega**: cada conta tem os seus, e apagar a conta apaga a
-lista junto.
+Os **endereços salvos num app de entrega**. Cada conta tem os seus, e apagar a conta apaga a lista
+junto.
 
 ## Como funciona aqui
 
-- **Gerado com `just artisan make:model Location -mf`:** model, migration (`-m`) e factory (`-f`)
+### Model e tabela
+
+- **Gerado com** `just artisan make:model Location -mf`: model, migration (`-m`) e factory (`-f`)
   de uma vez.
-- **Convenções do Eloquent** ([docs](https://laravel.com/docs/13.x/eloquent#eloquent-model-conventions)):
-  model `Location` → tabela `locations`; `$this->belongsTo(User::class)` procura a coluna
-  `user_id`; `hasMany(Location::class)` no `User` procura `locations.user_id`. Nada disso é
-  configurado.
-- **Migration:** `foreignId('user_id')->constrained()->cascadeOnDelete()` cria a coluna, a chave
-  estrangeira para `users.id` (deduzida do nome) e o `ON DELETE CASCADE`. Latitude
-  `decimal(8, 6)` e longitude `decimal(9, 6)`: 6 casas são uns 11 cm.
-- **Casts `float`:** o MySQL devolve `decimal` como string; o cast entrega número ao PHP (e, mais
-  adiante, à chamada do Open-Meteo).
-- **`#[Fillable]`** (atributo do Laravel 13, igual ao do `User`) lista o que pode entrar por
-  `create()`/`update()`. O `user_id` fica de fora de propósito: vem sempre do usuário logado, via
-  relação (`$user->locations()->create(...)`), nunca do formulário.
-- **Factory:** `user_id => User::factory()` cria um dono quando o teste não informa um;
-  `->for($user)` usa um dono existente.
+- **Convenções do Eloquent**, sem configurar nada
+  ([docs](https://laravel.com/docs/13.x/eloquent#eloquent-model-conventions)):
+  - model `Location` → tabela `locations`;
+  - `belongsTo(User::class)` → coluna `user_id`;
+  - `hasMany(Location::class)` no `User` → `locations.user_id`.
+- **Chave estrangeira:** `foreignId('user_id')->constrained()->cascadeOnDelete()` cria a coluna, a
+  ligação com `users.id` e o `ON DELETE CASCADE`.
+- **Coordenadas:** latitude `decimal(8, 6)` e longitude `decimal(9, 6)`. Seis casas dão uns 11 cm.
+- **Cast `float`:** o MySQL devolve `decimal` como texto. O cast entrega número ao PHP.
+- **`#[Fillable]`** lista o que pode entrar por `create()` e `update()`. O `user_id` fica de fora
+  de propósito: vem sempre do usuário logado, nunca do formulário.
+- **Factory:** `User::factory()` cria um dono quando o teste não informa. `->for($user)` usa um
+  dono que já existe.
 
-### Cadastro (CRUD)
+### Rotas
 
-- **`Route::resource('locations', ...)->except('show')`** cria as 6 rotas nomeadas
-  (`locations.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy`) apontando para os
-  métodos de mesmo nome do `LocationController` (gerado com `make:controller --resource
-  --model=Location`). Veja com `just artisan route:list`.
-- **Route model binding:** em `edit(Location $location)`, o `{location}` da URL vira o model
-  buscado por id; id inexistente dá 404 sozinho. Detalhes em `route-model-binding.md`.
-- **`$request->user()->locations()->create(...)`** grava já com o `user_id` do logado.
-- **`UpdateLocationRequest` herda do `StoreLocationRequest`:** mesmas regras e mensagens.
-- **Um formulário, duas telas:** `locations/_form.blade.php` entra por `@include` no `create` e no
-  `edit`. `old('name', $location->name)` mostra o que foi digitado (se a validação falhou) ou o
-  valor salvo. No `create`, o `$location` é um model novo, não salvo, com o fuso
-  `America/Sao_Paulo` já escolhido.
-- **`@method('PUT')` / `@method('DELETE')`:** o HTML só envia GET e POST; o campo oculto
-  `_method` diz ao Laravel qual verbo usar.
-- **Mensagem de sucesso:** `redirect()->with('status', ...)` grava na sessão só para a próxima
-  requisição (flash); o `<x-layout>` mostra `session('status')`.
+`Route::resource('locations', ...)->except('show')` cria seis rotas nomeadas, ligadas aos métodos
+de mesmo nome do `LocationController`:
+
+| Rota | Nome | Faz |
+|---|---|---|
+| `GET /locations` | `locations.index` | lista |
+| `GET /locations/create` | `locations.create` | formulário vazio |
+| `POST /locations` | `locations.store` | salva |
+| `GET /locations/{location}/edit` | `locations.edit` | formulário preenchido |
+| `PUT /locations/{location}` | `locations.update` | atualiza |
+| `DELETE /locations/{location}` | `locations.destroy` | exclui |
+
+O controller foi gerado com `make:controller LocationController --resource --model=Location`. O
+`{location}` vira o model sozinho (`route-model-binding.md`).
+
+### Salvar
+
+- **`$request->user()->locations()->create(...)`** grava com o `user_id` do usuário logado.
+- **Validação:** `StoreLocationRequest`. O `UpdateLocationRequest` herda dele: mesmas regras e
+  mensagens.
+- **Depois de salvar,** `store`, `update` e `destroy` respondem
+  `redirect()->route('locations.index')->with('status', ...)`. A lista aparece com a faixa verde,
+  sem recarregar a página (`inertia.md`).
+
+### Telas
+
+Todas são React.
+
+- **Lista (`Locations/Index`):** recebe `createUrl` e, para cada local, só `id`, `name`,
+  `latitude`, `longitude`, `timezone`, `editUrl` e `destroyUrl`. O `$locations->map(...)` monta
+  esse array, porque o model inteiro iria para o HTML.
+- **Excluir:** o botão abre a confirmação do SweetAlert2 (`lib/confirmDelete.js`) e, se o
+  usuário aceitar, chama `router.delete(location.destroyUrl)` (`react.md`, `visual.md`).
+- **Criar e editar (`Locations/Create` e `Locations/Edit`):** as duas páginas usam o mesmo
+  componente, `Components/LocationForm.jsx`. O controller manda:
+  - `location`: os quatro campos. No `create`, vazios e com o fuso `America/Sao_Paulo`. No `edit`,
+    `$location->only(...)`;
+  - `timezones`: `DateTimeZone::listIdentifiers()`, a mesma lista que a regra `timezone` aceita;
+  - `action`: a URL de envio, montada com `route()`.
+- **Verbo:** o `LocationForm` recebe `method="post"` ou `method="put"`. O `useForm` manda o `PUT`
+  de verdade, sem o `@method('PUT')` do Blade.
+- **Erros de validação** aparecem embaixo de cada campo, pelo `errors` do `useForm`.
 
 ## Pegadinhas
 
-- **Decimal com vírgula no formulário:** o `<input type="number">` segue o idioma do navegador.
-  Em português, digite `-23,55`; com ponto, o navegador pode recusar. Ele envia sempre com ponto
-  (`-23.55`), então o Form Request e o banco recebem o valor certo.
-
-- **Fuso padrão `America/Sao_Paulo` (decisão do dev):** acerta para a maior parte do público.
-  Quem mora em outro fuso precisa trocar. A pontuação não depende dele (usa as nuvens do momento
-  da consulta), mas os horários do alerta (etapa 4) e dos planetas (etapa 7) vão depender.
-  Detectar o fuso do navegador fica como ideia para a etapa 5, quando entra o JS.
-
-- **Editar e excluir passam pela `LocationPolicy`** (`Gate::authorize`): local de outro usuário
-  dá 403. Detalhes em `authorization.md`.
-
-- **Migração nova = arquivo novo.** Depois do `just migrate`, não edite esta migration; mudanças
+- **Vírgula no formulário:** o `<input type="number">` segue o idioma do navegador. Em português,
+  digite `-23,55`. O navegador envia sempre com ponto (`-23.55`), e o Form Request recebe certo.
+- **Fuso padrão `America/Sao_Paulo`:** "Novo local" já abre com o fuso do navegador. O padrão só
+  vale quando esse fuso não está na lista do PHP (`geolocation.md`). A nota não depende do fuso,
+  mas o horário do alerta e, no futuro, o dos planetas dependem.
+- **Editar e excluir passam pela `LocationPolicy`.** Local de outro usuário dá 403
+  (`authorization.md`).
+- **Migration nova = arquivo novo.** Depois do `just migrate`, não edite esta migration. Mudanças
   vão num `make:migration` novo.
-- **`$user->locations` × `$user->locations()`:** sem parênteses é a coleção já carregada; com
-  parênteses é a consulta (para `create()`, `where()`...).
+- **`$user->locations` × `$user->locations()`:** sem parênteses é a lista já carregada. Com
+  parênteses é a consulta, para `create()`, `where()`...
 
 ## Comandos úteis
 
 ```bash
-just artisan make:model Location -mf
+just artisan route:list --path=locations
 just artisan migrate:status
+just test LocationTest
 ```

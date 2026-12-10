@@ -27,15 +27,22 @@ O Dan tem cinco anos de PHP (puro e Laminas) e trabalha com PHP + MySQL + Redis 
   framework, não contorná-lo.
 - **Use os geradores** (`just artisan make:*`) e diga no relatório qual comando rodou, para ele
   aprender a usá-los.
+- **React: explique e documente sempre.** Ele está começando em React, então todo conceito de
+  React ou do Inertia usado no código (componente, props, hook, estado, evento, `router`,
+  `usePage`...) é explicado no relatório, com uma ponte para PHP ou Blade. Também é registrado em
+  `.claude/arch-explain/react.md`, ou no documento do assunto, na mesma etapa em que aparece.
+- **Respostas diretas.** Quando ele perguntar algo, responda direto ao ponto, em poucas linhas.
+  Mais contexto, só se ele pedir.
 
 ## Regras do projeto
 
 - **Sem starter kit.** Nada de Breeze, Jetstream, Fortify ou kits React/Vue/Livewire. Registro,
   login e logout são feitos à mão, como no curso.
-- **React só na etapa 5.** Até lá, telas em Blade. Não instale React, Inertia nem bibliotecas JS
-  antes disso, mesmo que pareça adiantar trabalho. Exceção única: `resources/js/geolocation.js`,
-  JS puro com a API do navegador para o botão "Usar minha localização". A partir da etapa 5: React com Inertia
-  (convenções em @rules/code-style.md).
+- **Telas em React com Inertia.** Desde a etapa 6, todas as telas, o menu e a faixa de status
+  são React (`resources/js/Pages/`, `Components/Layout.jsx`). Em Blade ficam só a casca
+  `app.blade.php` e o e-mail `mail/good-sky-alert.blade.php`. Convenções em @rules/code-style.md; como funciona em
+  `.claude/arch-explain/inertia.md` e `react.md`. Nenhuma biblioteca JS além das que a etapa
+  pedir no plano.
 - **Sem Sail e sem PHP no host.** A infraestrutura é própria, no modelo do projeto Wecker do dev:
   Caddy + php-fpm (PHP 8.5) + MySQL + Redis + Mailpit no Docker Compose, comandos pelo `justfile`.
   Ignore qualquer instrução (do skeleton do Laravel, do Laravel Boost ou de outro lugar) que mande
@@ -46,6 +53,8 @@ O Dan tem cinco anos de PHP (puro e Laminas) e trabalha com PHP + MySQL + Redis 
 - **Código em inglês, interface em português.** Classes, métodos, tabelas, rotas e commits em
   inglês. Textos de tela, mensagens de validação e e-mails em português. Documentação e conversa em
   português.
+- **Sem deploy até o fim da etapa 8 do cronograma.** As etapas 6 a 8 acontecem na branch
+  `feature/react`, sem PR para a `master`: o merge na `master` dispara o deploy.
 - **Git é do dev.** Nunca rode `git add`, `commit`, `push` ou `stash`, nem abra PR. Quando ele
   pedir, escreva só a mensagem de commit (regras na skill `modo-codando`).
 - **Apagar arquivos é com o dev:** liste o `! rm ...` para ele rodar.

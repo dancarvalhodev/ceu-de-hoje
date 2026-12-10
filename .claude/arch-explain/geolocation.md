@@ -2,41 +2,51 @@
 
 ## O que é
 
-Um botão no formulário de local que preenche latitude e longitude com a posição do navegador,
-pela [Geolocation API](https://developer.mozilla.org/pt-BR/docs/Web/API/Geolocation_API), nativa
-do navegador. Não é recurso do Laravel nem biblioteca: é JS puro.
+Um botão no formulário de local. Ele preenche latitude, longitude e fuso com a posição do
+navegador.
+
+- Usa a [Geolocation API](https://developer.mozilla.org/pt-BR/docs/Web/API/Geolocation_API),
+  que já vem no navegador.
+- Não é recurso do Laravel nem biblioteca.
+- É chamada de dentro do componente React do formulário.
 
 ## Analogia
 
-É como pedir o endereço a um amigo pelo celular em vez de procurar no mapa: o navegador pergunta
-"este site quer saber sua localização, permitir?", e se você deixar, ele responde com as
-coordenadas. O Laravel só recebe o formulário já preenchido, como se você tivesse digitado.
+É como pedir o endereço a um amigo pelo celular, em vez de procurar no mapa.
+
+- O navegador pergunta: "este site quer saber sua localização, permitir?".
+- Se você deixar, ele responde com as coordenadas.
+- O Laravel recebe o formulário já preenchido, como se você tivesse digitado.
 
 ## Como funciona aqui
 
-- **Arquivo:** `resources/js/geolocation.js`, importado no `resources/js/app.js`. O `@vite` do
-  `<x-layout>` já carrega o `app.js` em todas as páginas (ver `vite.md`).
-- **Ligação com o HTML:** o script procura o botão por `data-geolocation` e escreve a mensagem
-  no elemento `data-geolocation-status` (ambos no `_form.blade.php`, usado por criar e editar).
-  Se a página não tem o botão, o script não faz nada.
+- **Onde está:** `resources/js/Components/LocationForm.jsx`, função `fillWithCurrentPosition`,
+  ligada ao botão por `onClick`. As páginas de criar e editar local usam esse componente.
 - **O clique:** `navigator.geolocation.getCurrentPosition()` pede a permissão e devolve
-  `coords.latitude` e `coords.longitude`, gravados nos campos `#latitude` e `#longitude` com 6
-  casas (a precisão da coluna `decimal`).
-- **Servidor:** nada muda. O Form Request valida os valores como se tivessem sido digitados.
-- **Exceção à regra do projeto:** é o único JS antes da etapa 5 (registrado no `CLAUDE.md` e no
-  `docs/PROJETO.md`). Na etapa 5, vira parte do componente React do formulário.
+  latitude e longitude.
+- **Preenchendo os campos:** os valores entram no estado do formulário com `setData`, com 6
+  casas decimais (a precisão da coluna no banco). O React redesenha os campos.
+- **A resposta chega depois do clique.** Por isso o `setData` recebe uma função, que parte do
+  estado mais recente (`react.md`, "`setData` com função").
+- **Fuso:** o mesmo clique preenche o fuso com `Intl.DateTimeFormat().resolvedOptions().timeZone`
+  (função `browserTimezone`). Se o fuso do navegador não estiver na lista do PHP, o campo fica
+  como estava.
+- **Fuso ao abrir "Novo local":** a página `Create` passa `detectTimezone`. O formulário já
+  começa com o fuso do navegador, e `America/Sao_Paulo` é a reserva.
+- **Mensagem de andamento** ("Buscando sua localização..."): fica num `useState` do componente.
+- **No servidor, nada muda.** O Form Request valida os valores como se tivessem sido digitados.
 
 ## Pegadinhas
 
-- **Só em `localhost` ou HTTPS.** Em HTTP comum (fora do `localhost`), o navegador bloqueia a API.
-  No deploy (etapa 4), o site precisa estar em HTTPS.
-- **Permissão negada fica lembrada.** Se você clicou "Bloquear", o navegador não pergunta de novo:
-  libere no cadeado ao lado do endereço.
-- **Campo `number` e vírgula:** o JS grava o valor com ponto (`-23.550000`) direto na propriedade
-  `value`, que sempre usa ponto; o navegador mostra no formato local. Não há conflito.
-- **Precisão no desktop:** sem GPS, o navegador estima pela rede (Wi-Fi ou IP). Pode errar por
-  alguns quilômetros, o que não muda as nuvens nem a pontuação.
-- **JS mudou e nada aconteceu:** sem o `just vite` rodando, gere de novo com `just npm run build`.
+- **Só em `localhost` ou HTTPS.** Em HTTP comum, o navegador bloqueia a API. Acessando o app de
+  dev pelo IP da rede local (no celular, por exemplo), o botão não funciona. Em produção, o site
+  está em HTTPS.
+- **Permissão negada fica lembrada.** Clicou "Bloquear"? O navegador não pergunta de novo. Libere
+  no cadeado ao lado do endereço.
+- **Ponto ou vírgula:** o `toFixed(6)` gera o valor com ponto (`-23.550000`). É o formato que um
+  `<input type="number">` espera, e o navegador mostra no formato local.
+- **Precisão no computador:** sem GPS, o navegador estima pela rede (Wi-Fi ou IP). Pode errar por
+  alguns quilômetros, o que não muda as nuvens nem a nota.
 
 ## Comandos úteis
 

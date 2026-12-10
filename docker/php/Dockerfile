@@ -6,9 +6,14 @@ ARG PHP_VERSION
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+# PHP comes from packages.sury.org: the ondrej/php PPA on Launchpad is frozen.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends software-properties-common gpg-agent ca-certificates git unzip \
-    && add-apt-repository -y ppa:ondrej/php \
+    && apt-get install -y --no-install-recommends ca-certificates curl git unzip \
+    && curl -sSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb \
+    && dpkg -i /tmp/debsuryorg-archive-keyring.deb \
+    && rm /tmp/debsuryorg-archive-keyring.deb \
+    && . /etc/os-release \
+    && echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ ${VERSION_CODENAME} main" > /etc/apt/sources.list.d/php.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
         php${PHP_VERSION}-cli \

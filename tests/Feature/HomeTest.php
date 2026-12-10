@@ -1,23 +1,24 @@
 <?php
 
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
-test('guest sees the login and register links', function () {
+test('a guest sees the home page with no user', function () {
     $response = $this->get(route('home'));
 
-    $response->assertOk();
-    $response->assertSee('Entrar');
-    $response->assertSee('Criar conta');
-    $response->assertDontSee('Sair');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Home')
+        ->where('auth.user', null)
+    );
 });
 
-test('logged in user sees only the logout button', function () {
-    $user = User::factory()->create();
+test('a logged in user sees the home page with their name', function () {
+    $user = User::factory()->create(['name' => 'Dan']);
 
     $response = $this->actingAs($user)->get(route('home'));
 
-    $response->assertOk();
-    $response->assertSee('Sair');
-    $response->assertDontSee('Entrar');
-    $response->assertDontSee('Criar conta');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Home')
+        ->where('auth.user.name', 'Dan')
+    );
 });

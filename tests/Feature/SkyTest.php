@@ -5,6 +5,7 @@ use App\Models\User;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     Http::preventStrayRequests();
@@ -18,15 +19,30 @@ beforeEach(function () {
 });
 
 test('the owner sees the score of their location', function () {
-    $location = Location::factory()->create(['name' => 'Sítio em Cunha']);
+    $location = Location::factory()->create([
+        'name' => 'Sítio em Cunha',
+        'latitude' => -23.074,
+        'longitude' => -44.959,
+    ]);
 
     $response = $this->actingAs($location->user)->get(route('sky'));
 
-    $response->assertOk();
-    $response->assertSee('Sítio em Cunha');
-    $response->assertSee('5,0');
-    $response->assertSee('Cheia');
-    $response->assertSee('0%');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Sky')
+        ->where('locations', [['id' => $location->id, 'name' => 'Sítio em Cunha']])
+        ->where('location', [
+            'id' => $location->id,
+            'name' => 'Sítio em Cunha',
+            'latitude' => -23.074,
+            'longitude' => -44.959,
+        ])
+        ->where('score', 5)
+        ->where('cloudCover', 0)
+        ->where('moon.name', 'Cheia')
+        ->where('moon.illumination', fn (float $illumination) => $illumination > 0.99)
+        ->where('skyUrl', route('sky'))
+        ->where('createLocationUrl', route('locations.create'))
+    );
 });
 
 test('without a location in the URL it opens the first one in alphabetical order', function () {
@@ -34,8 +50,13 @@ test('without a location in the URL it opens the first one in alphabetical order
     Location::factory()->for($user)->create(['name' => 'Zona rural', 'latitude' => 10]);
     Location::factory()->for($user)->create(['name' => 'Avenida', 'latitude' => 20]);
 
-    $this->actingAs($user)->get(route('sky'))->assertOk();
+    $response = $this->actingAs($user)->get(route('sky'));
 
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('location.name', 'Avenida')
+        ->where('locations.0.name', 'Avenida')
+        ->where('locations.1.name', 'Zona rural')
+    );
     Http::assertSent(fn (Request $request) => $request['latitude'] == 20);
 });
 
@@ -44,8 +65,11 @@ test('the user switches location through the URL', function () {
     Location::factory()->for($user)->create(['name' => 'Avenida', 'latitude' => 20]);
     $other = Location::factory()->for($user)->create(['name' => 'Zona rural', 'latitude' => 10]);
 
-    $this->actingAs($user)->get(route('sky', ['location' => $other->id]))->assertOk();
+    $response = $this->actingAs($user)->get(route('sky', ['location' => $other->id]));
 
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('location.id', $other->id)
+    );
     Http::assertSent(fn (Request $request) => $request['latitude'] == 10);
     Http::assertSentCount(1);
 });
@@ -60,14 +84,20 @@ test('a location of another user returns 404', function () {
     Http::assertNothingSent();
 });
 
-test('a user without locations sees a link to register one', function () {
+test('a user without locations gets the link to register one', function () {
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->get(route('sky'));
 
-    $response->assertOk();
-    $response->assertSee('Você ainda não cadastrou nenhum lugar');
-    $response->assertSee(route('locations.create'));
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Sky')
+        ->has('locations', 0)
+        ->where('createLocationUrl', route('locations.create'))
+        ->missing('location')
+        ->missing('score')
+        ->missing('cloudCover')
+        ->missing('moon')
+    );
     Http::assertNothingSent();
 });
 

@@ -3,6 +3,7 @@
 use App\Models\Location;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     Http::preventStrayRequests();
@@ -10,23 +11,28 @@ beforeEach(function () {
     $this->location = Location::factory()->create();
 });
 
-test('an Open-Meteo error shows a message instead of a 500', function () {
+test('an Open-Meteo error sends no score instead of a 500', function () {
     Http::fake(['api.open-meteo.com/*' => Http::response('Internal Server Error', 500)]);
 
     $response = $this->actingAs($this->location->user)->get(route('sky'));
 
-    $response->assertOk();
-    $response->assertSee('Previsão indisponível agora, tente de novo em alguns minutos.');
-    $response->assertDontSee('Pontuação de observabilidade');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Sky')
+        ->where('score', null)
+        ->where('cloudCover', null)
+        ->has('moon.name')
+    );
 });
 
-test('a connection failure shows the same message', function () {
+test('a connection failure sends no score either', function () {
     Http::fake(['api.open-meteo.com/*' => Http::failedConnection()]);
 
     $response = $this->actingAs($this->location->user)->get(route('sky'));
 
-    $response->assertOk();
-    $response->assertSee('Previsão indisponível agora, tente de novo em alguns minutos.');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('score', null)
+        ->where('cloudCover', null)
+    );
 });
 
 test('the failure is logged as a warning with the location', function () {
