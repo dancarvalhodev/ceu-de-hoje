@@ -119,7 +119,7 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
 11. **Deploy é do dev:** o PR da `feature/react` para a `master`, o merge e a conferência em
     produção são feitos por ele, manualmente.
 
-### Propostas do plano (aguardando o dev)
+### Propostas do plano (aprovadas pelo dev)
 
 12. **Cores das faixas ruim e razoável**, conferidas no contraste AA na etapa 2:
     - razoável: `#7A4A8E` 0% → `#4F3A86` 40% → `#2E2A6A` 70% → `#141A40` 100% (o crepúsculo sem
@@ -248,7 +248,7 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
 
 ## Progresso
 
-- [ ] 1. Tokens do tema
+- [ ] 1. Tokens do tema — entregue, aguardando conferência
 - [ ] 2. Fundo em gradiente pela nota
 - [ ] 3a. A "Céu agora"
 - [ ] 3b. As outras telas

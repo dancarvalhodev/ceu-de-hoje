@@ -12,6 +12,7 @@ Leia o do assunto antes de mexer nele.
 | Componentes, props, estado, eventos, formulários | `react.md` |
 | Como o Laravel entrega as páginas React (props, layout, redirect, testes) | `inertia.md` |
 | Build do CSS e do JS, Tailwind, celular primeiro | `vite.md` |
+| Visual "Crepúsculo": tokens, fonte, vidro fosco, gradiente, contraste | `visual.md` |
 | Botão "Usar minha localização" | `geolocation.md` |
 | Planetas visíveis, altura e azimute, astronomy-engine | `planets.md` |
 

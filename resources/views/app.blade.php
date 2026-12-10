@@ -9,7 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
     <x-inertia::head />
 </head>
-<body class="min-h-screen bg-slate-950 font-sans text-slate-100">
+<body class="min-h-screen bg-dusk-night font-sans text-white">
     <x-inertia::app />
 </body>
 </html>

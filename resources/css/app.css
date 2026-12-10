@@ -4,6 +4,28 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-dusk-orange: #c2552e;
+    --color-dusk-plum: #8a3a7e;
+    --color-dusk-indigo: #3b2a78;
+    --color-dusk-night: #141a40;
+    --color-mist: #f3e8ff;
+    --color-haze: #e4e1f5;
+
+    --radius-card: 24px;
+    --radius-field: 12px;
+}
+
+@utility glass {
+    border: 1px solid rgb(255 255 255 / 0.18);
+    /* Without blur the glass would let the orange through, so it starts more opaque */
+    background-color: rgb(20 16 48 / 0.75);
+
+    @supports (backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px)) {
+        background-color: rgb(20 16 48 / 0.42);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+    }
 }

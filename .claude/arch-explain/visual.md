@@ -1,0 +1,109 @@
+# Visual "Crepúsculo em gradiente"
+
+## O que é
+
+O visual do app inteiro desde a etapa 8 do cronograma:
+
+- fundo em gradiente de crepúsculo, que na "Céu agora" muda de cor conforme a nota;
+- cartões de vidro fosco;
+- fonte Plus Jakarta Sans;
+- ícones de traço fino, em SVG próprio.
+
+Tudo sai do Tailwind 4: as cores, a fonte e os raios viram **tokens** no `resources/css/app.css`.
+
+## Analogia
+
+**As variáveis de um template de e-mail marketing.** Você define uma vez `{cor_primaria}` e
+`{raio}` e usa o nome em todo lugar. Trocar o tom do laranja é mudar uma linha, não caçar
+`#C2552E` em quarenta arquivos. No Tailwind 4, o `@theme` é essa lista de variáveis, e cada uma
+vira uma classe pronta (`bg-dusk-night`, `rounded-card`).
+
+## Como funciona aqui
+
+### Tokens (`@theme` no `app.css`)
+
+| Token | Valor | Classe gerada |
+|---|---|---|
+| `--color-dusk-orange` | `#C2552E` | `bg-dusk-orange`, `text-dusk-orange`... |
+| `--color-dusk-plum` | `#8A3A7E` | `bg-dusk-plum`... |
+| `--color-dusk-indigo` | `#3B2A78` | `bg-dusk-indigo`... |
+| `--color-dusk-night` | `#141A40` | `bg-dusk-night`... |
+| `--color-mist` | `#F3E8FF` | `text-mist` (texto secundário, só dentro do vidro) |
+| `--color-haze` | `#E4E1F5` | `text-haze` (texto secundário, só dentro do vidro) |
+| `--radius-card` | 24 px | `rounded-card` |
+| `--radius-field` | 12 px | `rounded-field` |
+| `--font-sans` | Plus Jakarta Sans + fontes do sistema | `font-sans` (padrão do `<body>`) |
+
+O `@theme` é do Tailwind 4 ([docs](https://tailwindcss.com/docs/theme)): cada variável com o
+prefixo certo (`--color-`, `--radius-`, `--font-`) gera as classes sozinha. No Tailwind 3 isso
+ficava no `tailwind.config.js`.
+
+### A fonte
+
+- `bunny('Plus Jakarta Sans', { weights: [400, 500, 600, 800] })` no `vite.config.js`.
+- O plugin de fontes do `laravel-vite-plugin` **baixa a fonte no build** e a coloca em
+  `public/build`, com hash no nome. A casca carrega com `@fonts`.
+- O navegador nunca fala com o Bunny nem com o Google: a fonte vem do próprio app.
+
+### Vidro fosco (`@utility glass`)
+
+```css
+@utility glass {
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background-color: rgb(20 16 48 / 0.75);
+
+    @supports (backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px)) {
+        background-color: rgb(20 16 48 / 0.42);
+        backdrop-filter: blur(14px);
+    }
+}
+```
+
+- `@utility` cria uma classe própria (`class="glass"`) que aceita as variantes do Tailwind
+  (`sm:glass`, `hover:glass`) ([docs](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities)).
+- **Fallback primeiro:** o fundo começa mais opaco (0,75). Só quando o navegador sabe desfocar, o
+  `@supports` troca para o vidro claro do mockup (0,42) com o blur. Sem blur, o vidro claro
+  deixaria o laranja passar e o texto perderia contraste.
+- O Tailwind só coloca a classe no CSS final quando ela aparece em algum arquivo. Até a etapa 3,
+  nenhum componente usa `glass`.
+
+### Contraste (WCAG AA)
+
+O AA pede **4,5:1** para texto normal e **3:1** para texto grande (24 px, ou 18,66 px em
+negrito). Valores calculados pela fórmula de luminância das WCAG para cada parada do gradiente:
+
+| Fundo | Branco | `#F3E8FF` | `#E4E1F5` |
+|---|---|---|---|
+| `#C2552E` direto (topo) | 4,53 ✓ por pouco | 3,84 ✗ | 3,54 ✗ |
+| `#C2552E` + vidro 0,42 | 8,68 ✓ | 7,36 ✓ | 6,78 ✓ |
+| `#C2552E` + vidro 0,75 (sem blur) | 14,22 ✓ | — | 11,10 ✓ |
+| `#C2552E` + pílula clara do mockup (branco 0,22) | 3,17 ✗ | — | — |
+| `#8A3A7E` direto | 7,03 ✓ | 5,96 ✓ | 5,49 ✓ |
+| `#3B2A78` direto | 11,74 ✓ | 9,95 ✓ | 9,16 ✓ |
+| `#141A40` direto | 16,78 ✓ | 14,22 ✓ | 13,09 ✓ |
+
+Daí as regras:
+
+- **Direto sobre o gradiente, só texto branco.** `#F3E8FF` e `#E4E1F5` reprovam no topo laranja.
+- **O item ativo do menu é uma pílula de vidro escuro**, não a branca translúcida do mockup:
+  8,68:1 em vez de 3,17:1.
+- **Dentro do vidro, qualquer um dos três tons passa.**
+
+## Pegadinhas
+
+- **Cor nova fora do `@theme`** (`bg-[#C2552E]`) funciona, mas espalha o valor pelo código.
+  Prefira criar o token.
+- **O blur pesa no celular.** Cada cartão de vidro redesenha o que está atrás. Poucos cartões
+  por tela, nada de vidro dentro de vidro.
+- **Contraste do vidro depende do que está atrás.** A tabela usa a cor do gradiente naquela
+  altura. Um cartão muito alto atravessa várias cores; vale a pior.
+
+## Comandos úteis
+
+```bash
+just npm run build     # gera o CSS e baixa a fonte para public/build
+just vite              # servidor de desenvolvimento, com o CSS recarregando sozinho
+```
+
+No navegador: F12 → aba Rede → filtro "Fonte". Os arquivos `plus-jakarta-sans-*.woff2` vêm de
+`localhost`.
