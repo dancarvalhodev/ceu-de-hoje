@@ -51,7 +51,7 @@ class SkyController extends Controller
 
         return Inertia::render('Sky', [
             'locations' => $options,
-            'location' => $location->only('id', 'name', 'latitude', 'longitude', 'timezone'),
+            'location' => $location->only('id', 'name', 'latitude', 'longitude'),
             'score' => $score,
             'cloudCover' => $cloudCover,
             'moon' => [

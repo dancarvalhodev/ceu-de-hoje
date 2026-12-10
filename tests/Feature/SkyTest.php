@@ -23,7 +23,6 @@ test('the owner sees the score of their location', function () {
         'name' => 'Sítio em Cunha',
         'latitude' => -23.074,
         'longitude' => -44.959,
-        'timezone' => 'America/Sao_Paulo',
     ]);
 
     $response = $this->actingAs($location->user)->get(route('sky'));
@@ -36,7 +35,6 @@ test('the owner sees the score of their location', function () {
             'name' => 'Sítio em Cunha',
             'latitude' => -23.074,
             'longitude' => -44.959,
-            'timezone' => 'America/Sao_Paulo',
         ])
         ->where('score', 5)
         ->where('cloudCover', 0)

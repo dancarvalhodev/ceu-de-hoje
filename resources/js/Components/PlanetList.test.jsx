@@ -21,6 +21,12 @@ describe('PlanetList', () => {
         expect(within(item).getByText(label)).toBeInTheDocument();
     });
 
+    test('explains that the list is an estimate', () => {
+        render(<PlanetList planets={PLANETS} />);
+
+        expect(screen.getByText(/Esta lista é uma estimativa/)).toBeInTheDocument();
+    });
+
     test('a planet that cannot be seen is grayed out', () => {
         render(<PlanetList planets={PLANETS} />);
 

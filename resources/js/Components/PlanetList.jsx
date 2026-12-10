@@ -9,6 +9,14 @@ export default function PlanetList({ planets }) {
         <section className="rounded border border-slate-800 p-4">
             <h2 className="text-sm text-slate-400">Planetas no céu agora</h2>
 
+            <p className="mt-2 rounded border border-sky-800 bg-sky-950 px-3 py-2 text-sm text-sky-200">
+                Esta lista é uma estimativa. Um planeta conta como visível quando está a pelo menos 10°
+                acima do horizonte, mais ou menos um punho fechado com o braço esticado. O app sabe se o
+                sol já se pôs, mas não considera o crepúsculo: logo depois do pôr do sol o céu ainda está
+                claro, e os planetas demoram alguns minutos para aparecer. Nuvens, prédios, árvores e a
+                luz da cidade também podem atrapalhar.
+            </p>
+
             <ul className="mt-2 divide-y divide-slate-800">
                 {planets.map((planet) => {
                     let color = 'text-slate-100';

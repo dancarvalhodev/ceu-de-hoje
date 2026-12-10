@@ -64,7 +64,8 @@ e-mail (`resources/views/mail/good-sky-alert.blade.php`). Tela nova é React.
 React com Inertia. Componentes funcionais com hooks (`useState`, `useEffect`...); nada de
 componentes de classe. Páginas Inertia em `resources/js/Pages/`, componentes em
 `resources/js/Components/`, hooks próprios em `resources/js/hooks/` com prefixo `use`
-(`useVisiblePlanets`). Arquivos `.jsx`, um componente por arquivo, com nome em PascalCase.
+(`useVisiblePlanets`), funções JS sem React em `resources/js/lib/` (`visiblePlanets.js`), testadas
+direto no Vitest. Arquivos `.jsx`, um componente por arquivo, com nome em PascalCase.
 
 O menu e a faixa de `session('status')` ficam no `Components/Layout.jsx`, aplicado a todas as
 páginas pela opção `layout` do `createInertiaApp`; a página desenha só o conteúdo do `<main>`.

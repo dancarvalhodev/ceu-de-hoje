@@ -41,7 +41,7 @@ completo e publicado, que dê para explicar para qualquer um.
 | 4. Alerta e MVP no ar | `CheckSkyJob` agendado (horário no plano da etapa 4), Mailable `GoodSkyAlert`, imagem de produção e deploy com worker e scheduler | E-mail chega no Mailpit em dev; app rodando na Oracle |
 | 5. React do zero | Inertia + React instalados; tela de cadastro do local convertida | Tela em React com os testes passando |
 | 6. Painel em React | Componentes `ScoreCard` e `MoonPhase`, cobertura de nuvens atual, responsivo | Página "Céu agora" inteira em React, publicada |
-| 7. Planetas visíveis | Hook `useVisiblePlanets` com astronomy-engine, lista e melhor horário | Planetas acima do horizonte à noite no painel |
+| 7. Planetas visíveis | Hook `useVisiblePlanets` com astronomy-engine e componente `PlanetList` | O painel lista os sete planetas e diz, para agora, se cada um se vê a olho nu, com telescópio ou de nenhuma forma |
 | 8. Acabamento | README com prints, decisões e diagrama; GIF de demonstração | Projeto apresentável no GitHub |
 
 Cada etapa ganha seu plano em `.claude/plans/` quando chegar a vez dela.
@@ -71,6 +71,7 @@ O cronograma está em português; o código fica em inglês para seguir as conve
 | Mailable AlertaCeuBom | `App\Mail\GoodSkyAlert` |
 | CartaoPontuacao / FaseLua (React) | `ScoreCard.jsx` / `MoonPhase.jsx` |
 | usePlanetasVisiveis | `useVisiblePlanets` |
+| Lista de planetas (React) | `PlanetList.jsx` |
 | Tela "Céu agora" | rota `sky` |
 
 Textos de interface, mensagens de validação e e-mails ficam em português.

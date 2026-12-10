@@ -62,7 +62,7 @@ O controller devolve `Inertia::render('Sky', [...])` com números crus:
 | Prop | O que é |
 |---|---|
 | `locations` | `id` e `name` de cada local, para o seletor |
-| `location` | `id`, `name`, `latitude`, `longitude` e `timezone` do local escolhido (as três últimas para os planetas, `planets.md`) |
+| `location` | `id`, `name`, `latitude` e `longitude` do local escolhido (as duas últimas para os planetas, `planets.md`) |
 | `score` | a nota (`7.3`), ou `null` |
 | `cloudCover` | nuvens de 0 a 100, ou `null` |
 | `moon` | `name` (a fase em português) e `illumination` (de 0 a 1) |

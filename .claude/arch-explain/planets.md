@@ -4,7 +4,7 @@
 
 A lista de planetas da tela "Céu agora" (etapa 7 do cronograma). Para cada local, ela mostra
 sempre os sete planetas e diz, para **agora**, a qualquer hora do dia, se dá para ver cada um a
-olho nu, só com telescópio ou de nenhuma forma, e até que horas os visíveis continuam no céu.
+olho nu, só com telescópio ou de nenhuma forma.
 
 A conta roda **no navegador**, com a biblioteca [astronomy-engine](https://github.com/cosinekitty/astronomy):
 
@@ -15,8 +15,7 @@ A conta roda **no navegador**, com a biblioteca [astronomy-engine](https://githu
 - **precisão:** até 1 minuto de arco (1/60 de grau) de diferença para as efemérides da NASA.
   Para olhar o céu, sobra.
 
-O servidor não calcula nada de planeta. Ele só manda a latitude, a longitude e o fuso do local
-escolhido.
+O servidor não calcula nada de planeta. Ele só manda a latitude e a longitude do local escolhido.
 
 ## Analogia
 
@@ -80,9 +79,9 @@ e o `Date` fica em `.date`. Com `limitDays` negativo, procura para trás.
 - **A olho nu ou com telescópio:** com o sol abaixo do horizonte (altura menor que 0°), Mercúrio,
   Vênus, Marte, Júpiter e Saturno são "a olho nu". De dia, todos são "com telescópio". Urano e
   Netuno são sempre "com telescópio".
-- **Visível até** (etapa 4): de 10 em 10 minutos a partir de agora, o primeiro instante em que o
-  planeta cai abaixo de 10°.
-- **Horários no fuso do local**, não no fuso do navegador.
+- **Aviso de estimativa:** um quadro azul abaixo do título explica ao usuário o limite de 10°, que
+  o crepúsculo não entra na conta e que nuvens, prédios e a luz da cidade ficam de fora.
+- **Sem horários:** a lista diz como ver cada planeta agora, não até quando nem a partir de quando.
 
 ### No código
 
@@ -95,9 +94,15 @@ e o `Date` fica em `.date`. Com `limitDays` negativo, procura para trás.
   `useMemo` (`react.md`). Sem latitude ou longitude, devolve `[]`.
 - **`Pages/Sky.jsx`** chama o hook no topo, antes do `return` de "sem locais", e passa a lista ao
   **`Components/PlanetList.jsx`**, que só desenha: o nome e o texto de cada `visibility`, tirado
-  de um objeto `VISIBILITY_LABELS` (como um array associativo do PHP), com o não visível em cinza.
+  de um objeto `VISIBILITY_LABELS` (como um array associativo do PHP), com o não visível em cinza,
+  e o aviso de estimativa no topo.
 - **Testes:** `visiblePlanets.test.js` compara com o [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/)
-  em São Paulo, num instante de dia e outro de noite (`testing.md`).
+  em instantes fixos (`testing.md`):
+  - São Paulo de dia e de noite: quais planetas e como ver cada um, e a altura de Júpiter e Marte;
+  - São Paulo sem nenhum planeta a 10° ou mais: os sete como não visíveis;
+  - Mercúrio logo antes e logo depois do nascer do sol: de "a olho nu" para "com telescópio";
+  - Lisboa à noite: o hemisfério norte.
+
 ## Pegadinhas
 
 - **Sinais das coordenadas.** Sul e oeste são negativos: São Paulo é `-23.55, -46.63`. Trocar o
@@ -107,8 +112,8 @@ e o `Date` fica em `.date`. Com `limitDays` negativo, procura para trás.
 - **Planeta "no céu" de dia não é planeta visto.** Com o céu claro, mesmo no telescópio só Vênus,
   Júpiter e às vezes Marte aparecem na prática. A lista diz "com telescópio", mas não promete
   mais que isso.
-- **`Date` é um instante, não um horário.** A biblioteca trabalha com instantes (UTC). O fuso só
-  entra na hora de **mostrar**, com `Intl.DateTimeFormat` e a opção `timeZone`.
+- **`Date` é um instante, não um horário.** A biblioteca trabalha com instantes (UTC), então a
+  conta não depende do fuso do local nem do navegador.
 
 ## Comandos úteis
 

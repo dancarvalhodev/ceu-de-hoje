@@ -49,4 +49,39 @@ describe('visiblePlanets', () => {
 
         expect(Math.abs(planet.altitude - expected)).toBeLessThanOrEqual(0.5);
     });
+
+    test('when no planet is 10 degrees up, all seven are listed as not visible', () => {
+        // Mercury at 7.17 and Mars at 7.53 degrees, the closest ones.
+        const planets = visiblePlanets(SAO_PAULO.latitude, SAO_PAULO.longitude, new Date('2025-01-15T08:00:00Z'));
+
+        expect(planets).toHaveLength(7);
+        expect(planets.every((planet) => planet.visibility === 'none')).toBe(true);
+    });
+
+    test.each([
+        // Sun at -2.83 degrees, Mercury at 11.92.
+        ['2025-01-14T08:20:00Z', 'naked-eye'],
+        // Sun at 2.07 degrees, Mercury at 17.27.
+        ['2025-01-14T08:45:00Z', 'telescope'],
+    ])('at %s, with Mercury up, sunrise turns it into %s', (instant, expected) => {
+        const planets = visiblePlanets(SAO_PAULO.latitude, SAO_PAULO.longitude, new Date(instant));
+        const mercury = planets.find((planet) => planet.body === 'Mercury');
+
+        expect(mercury.visibility).toBe(expected);
+    });
+
+    test('works in the northern hemisphere', () => {
+        // Lisbon (38.72, -9.14). Saturn at 9.21 and Venus at 5.46 degrees are just too low.
+        const planets = visiblePlanets(38.72, -9.14, new Date('2025-01-13T21:00:00Z'));
+
+        expect(planets.map((planet) => [planet.name, planet.visibility])).toEqual([
+            ['Marte', 'naked-eye'],
+            ['Júpiter', 'naked-eye'],
+            ['Urano', 'telescope'],
+            ['Netuno', 'telescope'],
+            ['Mercúrio', 'none'],
+            ['Vênus', 'none'],
+            ['Saturno', 'none'],
+        ]);
+    });
 });
