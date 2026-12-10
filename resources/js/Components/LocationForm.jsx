@@ -104,7 +104,7 @@ export default function LocationForm({ location, timezones, action, method, subm
             </div>
 
             <div>
-                <button type="button" onClick={fillWithCurrentPosition} className="py-2 text-sm font-semibold underline">
+                <button type="button" onClick={fillWithCurrentPosition} className="py-3 text-sm font-semibold underline">
                     Usar minha localização
                 </button>
                 <p className="mt-1 text-sm text-mist">{geolocationStatus}</p>

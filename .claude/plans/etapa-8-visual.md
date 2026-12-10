@@ -253,5 +253,5 @@ faixa = skyBand(usePage().props.score)     lib/skyBand.js, função pura
 - [x] 3a. A "Céu agora" — confirmada em 2026-12-10
 - [x] 3b. As outras telas — confirmada em 2026-12-10
 - [x] 4. E-mail — confirmada em 2026-12-10
-- [ ] 5a. Acessibilidade e celular
+- [x] 5a. Acessibilidade e celular — confirmada em 2026-12-10
 - [ ] 5b. Pronto para o deploy

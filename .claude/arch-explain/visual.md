@@ -138,6 +138,18 @@ campos e botões usam três classes próprias do `app.css`, feitas com `@utility
 - Todos com `aria-hidden="true"`: são decoração, o texto ao lado já diz o que é.
 - Nada de emoji.
 
+### Acessibilidade e celular
+
+- **Foco visível:** um `:focus-visible` no `@layer base` do `app.css` desenha um anel branco de
+  2 px em volta de link, botão ou campo focado pelo teclado. O anel azul padrão do navegador some
+  no fundo escuro. O `:focus-visible` só aparece na navegação por teclado, não no clique.
+- **Alvos de toque de 44 px:** itens do menu, "Sair", "Editar", "Excluir" e "Usar minha
+  localização" com `py-3` (12 + 20 + 12 px). Os campos e o `button-primary` já passavam de 44 px.
+- **Cor nunca é o único sinal:** o selo da nota e o estado de cada planeta são texto; os ícones são
+  decoração (`aria-hidden`).
+- **375 px:** a nota de 104 px cabe com folga ("10,0" ocupa ~250 px), Lua e Nuvens ficam lado a
+  lado e quebram o texto em duas linhas, e o menu quebra para uma segunda linha quando não cabe.
+
 ### O e-mail (tema "crepúsculo")
 
 O e-mail não usa Tailwind nem o `app.css`: tem um CSS próprio, o tema do Markdown mail em

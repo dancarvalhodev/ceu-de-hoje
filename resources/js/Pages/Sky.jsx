@@ -46,7 +46,7 @@ export default function Sky({ locations, location, score, cloudCover, moon, skyU
                 <PlanetList planets={planets} />
             </div>
 
-            <p className="mt-6 text-center text-sm text-mist">
+            <p className="mt-6 text-center text-sm text-white">
                 O fundo muda de cor com a pontuação. Alerta por e-mail às 20h quando passa de 7.
             </p>
         </>

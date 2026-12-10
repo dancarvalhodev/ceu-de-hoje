@@ -10,9 +10,9 @@ function isCurrentPage(href, currentUrl) {
 export default function MenuLink({ href, currentUrl, children }) {
     const current = isCurrentPage(href, currentUrl);
 
-    let className = 'rounded-full px-3 py-2 hover:underline';
+    let className = 'rounded-full px-3 py-3 hover:underline';
     if (current) {
-        className = 'glass rounded-full px-3 py-2';
+        className = 'glass rounded-full px-3 py-3';
     }
 
     return (

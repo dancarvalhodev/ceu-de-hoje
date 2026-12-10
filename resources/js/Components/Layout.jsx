@@ -49,7 +49,7 @@ export default function Layout({ children }) {
                             <>
                                 <MenuLink href={urls.sky} currentUrl={currentUrl}>Céu agora</MenuLink>
                                 <MenuLink href={urls.locations} currentUrl={currentUrl}>Meus locais</MenuLink>
-                                <Link href={urls.logout} method="post" as="button" className="rounded-full px-3 py-2 hover:underline">
+                                <Link href={urls.logout} method="post" as="button" className="rounded-full px-3 py-3 hover:underline">
                                     Sair
                                 </Link>
                             </>

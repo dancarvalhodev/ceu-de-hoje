@@ -34,8 +34,8 @@ export default function Index({ locations, createUrl }) {
                             </div>
 
                             <div className="flex items-center gap-6 text-sm font-semibold sm:gap-4">
-                                <Link href={location.editUrl} className="py-2 hover:underline">Editar</Link>
-                                <button type="button" onClick={() => destroy(location)} className="py-2 text-red-200 hover:underline">
+                                <Link href={location.editUrl} className="py-3 hover:underline">Editar</Link>
+                                <button type="button" onClick={() => destroy(location)} className="py-3 text-red-200 hover:underline">
                                     Excluir
                                 </button>
                             </div>
