@@ -66,8 +66,8 @@ Todas são React.
 - **Lista (`Locations/Index`):** recebe `createUrl` e, para cada local, só `id`, `name`,
   `latitude`, `longitude`, `timezone`, `editUrl` e `destroyUrl`. O `$locations->map(...)` monta
   esse array, porque o model inteiro iria para o HTML.
-- **Excluir:** o botão chama `window.confirm()` e, se o usuário aceitar,
-  `router.delete(location.destroyUrl)` (`react.md`).
+- **Excluir:** o botão abre a confirmação do SweetAlert2 (`lib/confirmDelete.js`) e, se o
+  usuário aceitar, chama `router.delete(location.destroyUrl)` (`react.md`, `visual.md`).
 - **Criar e editar (`Locations/Create` e `Locations/Edit`):** as duas páginas usam o mesmo
   componente, `Components/LocationForm.jsx`. O controller manda:
   - `location`: os quatro campos. No `create`, vazios e com o fuso `America/Sao_Paulo`. No `edit`,

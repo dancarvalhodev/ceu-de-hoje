@@ -42,6 +42,11 @@ E quatro plugins:
 | `react()` | traduz o JSX e faz o hot reload sem perder o estado |
 | `tailwindcss()` | gera o CSS |
 
+A fonte do app, a **Plus Jakarta Sans** (pesos 400, 500, 600 e 800), entra pela opção `fonts` do
+`laravel()`, com `bunny('Plus Jakarta Sans', { weights: [...] })`. No build, o plugin baixa os
+arquivos da fonte do Bunny Fonts e os copia para `public/build`; a casca os carrega com `@fonts`.
+O navegador do usuário só fala com o próprio app (detalhes em `visual.md`).
+
 ### De onde a página carrega
 
 A view raiz `app.blade.php` tem `@viteReactRefresh` e `@vite(...)`. O `@vite` decide sozinho:

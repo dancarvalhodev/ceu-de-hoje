@@ -42,7 +42,7 @@ completo e publicado, que dê para explicar para qualquer um.
 | 5. React do zero | Inertia + React instalados; tela de cadastro do local convertida | Tela em React com os testes passando |
 | 6. Painel em React | Componentes `ScoreCard` e `MoonPhase`, cobertura de nuvens atual, responsivo | Página "Céu agora" inteira em React, publicada |
 | 7. Planetas visíveis | Hook `useVisiblePlanets` com astronomy-engine e componente `PlanetList` | O painel lista os sete planetas e diz, para agora, se cada um se vê a olho nu, com telescópio ou de nenhuma forma |
-| 8. Acabamento | README com prints, decisões e diagrama; GIF de demonstração | Projeto apresentável no GitHub |
+| 8. Visual novo | Tema "Crepúsculo em gradiente" no Tailwind 4: fundo que muda com a pontuação, cartões de vidro fosco, Plus Jakarta Sans; e-mail no mesmo estilo; deploy | App inteiro no visual novo, com contraste AA e funcionando em 375 px; no ar com React, planetas e visual novo |
 
 Cada etapa ganha seu plano em `.claude/plans/` quando chegar a vez dela.
 
