@@ -21,3 +21,20 @@ test('the e-mail uses the crepusculo theme', function () {
 
     $mailable->assertSeeInHtml('background-color: #c2552e', false);
 });
+
+test('the e-mail footer is in Portuguese', function () {
+    $location = Location::factory()->create();
+
+    $mailable = new GoodSkyAlert($location, 8.5, 10, 'Nova', 0.02);
+
+    $mailable->assertSeeInHtml('Todos os direitos reservados.');
+    $mailable->assertDontSeeInHtml('All rights reserved.');
+});
+
+test('a location name written as a Markdown link stays text', function () {
+    $location = Location::factory()->create(['name' => '[clique](http://example.com/golpe)']);
+
+    $mailable = new GoodSkyAlert($location, 8.5, 10, 'Nova', 0.02);
+
+    $mailable->assertDontSeeInHtml('href="http://example.com/golpe"', false);
+});

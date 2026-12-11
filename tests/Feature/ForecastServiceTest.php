@@ -6,8 +6,6 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
-    Http::preventStrayRequests();
-
     Http::fake([
         'api.open-meteo.com/*' => Http::response([
             'current' => ['time' => '2026-11-05T07:45', 'interval' => 900, 'cloud_cover' => 92],

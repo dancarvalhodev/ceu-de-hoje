@@ -56,6 +56,9 @@ para produção.
   `docker compose run --rm -e CI=true node npm test`.
 - **`npm ci` falhou com "lock file out of sync"?** O `package.json` mudou sem o
   `package-lock.json`. Rode `just npm install` e commite os dois.
+- **Um run aparece como "cancelled" no PR?** É esperado. Um push numa branch com PR aberto
+  dispara dois runs (`push` e `pull_request`). O grupo de `concurrency` do `ci.yml` deixa só o
+  mais novo e cancela o outro. Na `master` nada é cancelado, porque o run é de um deploy.
 - **Maiúsculas no nome de arquivo:** o Linux do CI diferencia `Pages` de `pages`. Um disco que não
   diferencia (o padrão no Mac e no Windows) esconde o erro.
 

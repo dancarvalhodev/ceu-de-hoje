@@ -100,11 +100,26 @@ Schedule::job(new CheckSkyJob)->dailyAt('20:00')->timezone('America/Sao_Paulo');
 - **Pegadinha da chave `markdown`:** o Laravel junta o `config/mail.php` do app com o do
   framework só no primeiro nível. Declarar `markdown` só com o `theme` apagaria o `paths`, e o
   tema não seria achado. Por isso as duas entradas estão lá.
+- **Rodapé em português** ([docs](https://laravel.com/docs/13.x/localization#using-translation-strings-as-keys)):
+  o layout do framework escreve `{{ __('All rights reserved.') }}`. O `__()` procura a frase no
+  `lang/pt_BR.json` do idioma atual e devolve "Todos os direitos reservados.". É um dicionário
+  frase → tradução, sem tocar no layout. O idioma vem do `APP_LOCALE`, com `pt_BR` como padrão
+  no `config/app.php`.
 - **O CSS vira `style=""` em cada tag.** Muitos clientes de e-mail ignoram `<style>`, então o
   Laravel copia cada regra para dentro das tags (CSS inline). Gradiente, vidro e fonte externa
   ficam de fora: boa parte dos clientes não mostra.
-- **Enviar:** `Mail::to($user)->send(new GoodSkyAlert(...))`. Dentro do Job usa-se `send()`, e não
-  `queue()`: o Job já roda fora da requisição.
+- **Enviar:** `Mail::to($user)->queue(new GoodSkyAlert(...))`
+  ([docs](https://laravel.com/docs/13.x/mail#queueing-mail)). O `CheckSkyJob` não manda os
+  e-mails: põe cada um na fila, como um Job próprio. Se o Resend recusar um envio, só aquele
+  e-mail tenta de novo; os outros usuários recebem o deles. É como o carteiro que deixa as
+  cartas na agência em vez de entregar uma a uma: uma casa fechada não atrasa as outras.
+- **Tentativas do e-mail:** `public int $tries = 3` e `public int $backoff = 60` no
+  `GoodSkyAlert`. O Laravel lê essas propriedades do Mailable ao montar o Job do envio: até três
+  tentativas, com um minuto entre elas.
+- **Nome do local seguro no Markdown:** o `AppServiceProvider` chama
+  `Markdown::withSecuredEncoding()`. Sem isso, um local chamado `[clique](http://...)` viraria um
+  link no e-mail, porque o `{{ }}` escapa HTML mas não Markdown. Com ele, os colchetes que vêm
+  das variáveis ficam como texto.
 - **Links no e-mail:** o `route('sky', ...)` usa o `APP_URL` para montar a URL completa, porque não
   há uma requisição de onde tirar o domínio.
 - **Mailpit:** em dev, recebe todo e-mail pela porta 1025. A caixa de entrada fica em
@@ -127,8 +142,8 @@ Mail::fake();
 
 CheckSkyJob::dispatchSync();
 
-Mail::assertSent(GoodSkyAlert::class, fn (GoodSkyAlert $mail) => $mail->hasTo($user->email));
-Mail::assertNothingSent();
+Mail::assertQueued(GoodSkyAlert::class, fn (GoodSkyAlert $mail) => $mail->hasTo($user->email));
+Mail::assertNothingQueued();
 ```
 
 - **`Mail::fake()`** troca o carteiro por um que só anota. Nada é enviado.

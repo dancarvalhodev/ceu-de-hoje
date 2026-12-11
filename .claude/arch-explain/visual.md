@@ -129,7 +129,8 @@ campos e botões usam três classes próprias do `app.css`, feitas com `@utility
   4:1 e reprova no AA. O `red-200` passa de 6:1.
 - **Botão branco com texto índigo:** `#3B2A78` sobre branco dá 11,7:1.
 - **A faixa de status** (`flash.status`) é um cartão de vidro com uma borda verde à esquerda e
-  `role="status"`, para o leitor de tela anunciar a mensagem.
+  `role="status"`, para o leitor de tela anunciar a mensagem. A mensagem do botão "Usar minha
+  localização", no `LocationForm`, usa o mesmo `role="status"`.
 
 ### Ícones (`Components/icons/`)
 

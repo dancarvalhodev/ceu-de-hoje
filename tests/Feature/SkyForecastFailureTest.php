@@ -6,8 +6,6 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    Http::preventStrayRequests();
-
     $this->location = Location::factory()->create();
 });
 
@@ -54,4 +52,15 @@ test('a failed forecast is not cached, so the next visit tries again', function 
     $this->actingAs($this->location->user)->get(route('sky'));
 
     Http::assertSentCount(2);
+});
+
+test('a response without the cloud cover sends no score either', function () {
+    Http::fake(['api.open-meteo.com/*' => Http::response(['current' => []])]);
+
+    $response = $this->actingAs($this->location->user)->get(route('sky'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('score', null)
+        ->where('cloudCover', null)
+    );
 });

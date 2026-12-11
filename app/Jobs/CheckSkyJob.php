@@ -57,7 +57,8 @@ class CheckSkyJob implements ShouldQueue
                 continue;
             }
 
-            Mail::to($user)->send(
+            // Each e-mail is its own job: a refused send retries alone and does not stop the others
+            Mail::to($user)->queue(
                 new GoodSkyAlert($bestLocation, $bestScore, $bestCloudCover, $moonName, $moonIllumination)
             );
         }

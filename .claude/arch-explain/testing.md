@@ -34,7 +34,9 @@ test('a location of another user returns 404', function () {
   teste. Para rotas, controllers e Jobs.
 - **`tests/Unit`:** não sobem o Laravel. Rápidos, para classes de `app/Services/` sem
   dependências, como o `SkyScore`.
-- **Quem liga isso** é o `tests/Pest.php`.
+- **Quem liga isso** é o `tests/Pest.php`. Para todo teste de `tests/Feature`, ele aplica o
+  `TestCase`, o `RefreshDatabase` e um `beforeEach` com `Http::preventStrayRequests()`: uma
+  chamada HTTP sem `Http::fake()` derruba o teste, em vez de ir para a internet.
 - **`->with([...])` (dataset):** o mesmo teste roda para cada linha. O `SkyScoreTest` usa para a
   tabela de notas.
 
@@ -48,6 +50,7 @@ O `phpunit.xml` troca os serviços de dev por versões em memória:
 | Sessão e cache | Redis | `array` |
 | Fila | Redis | `sync` (o Job roda na hora) |
 | E-mail | Mailpit | `array` |
+| Log | `storage/logs` | `null` (descartado) |
 
 - **Os testes não precisam do MySQL nem do Redis,** e não mexem nos dados de dev.
 - **`RefreshDatabase`:** cada teste começa com o banco vazio
@@ -55,6 +58,21 @@ O `phpunit.xml` troca os serviços de dev por versões em memória:
 - **Nada de rede:** `Http::fake()`, `Mail::fake()`, `Queue::fake()` (`http-client.md`,
   `queues-and-mail.md`).
 - **Dados de teste** vêm das factories: `Location::factory()->for($user)->create()`.
+- **Log descartado não impede conferir o log.** O `Log::spy()` troca o logger inteiro, então o
+  `SkyForecastFailureTest` confere o `Log::warning` mesmo com o canal `null`.
+
+### Dados de demonstração: o seeder
+
+O `DatabaseSeeder` ([docs](https://laravel.com/docs/13.x/seeding)) cria o usuário demo
+(`demo@example.com`, senha `password`) com três locais públicos: São Paulo, San Pedro de Atacama
+(céu quase sempre limpo) e Londres (muitas vezes nublada).
+
+- **Seeder é o `INSERT` de dados iniciais**, só que em PHP e com os models: `just artisan db:seed`
+  roda o `run()`.
+- **Roda de novo sem duplicar:** `firstOrCreate()` procura pelo e-mail (e pelo nome do local) e só
+  cria o que falta.
+- **Grava no banco de dev**, não no de teste. O `DatabaseSeederTest` chama `$this->seed()`, que
+  roda o mesmo seeder no SQLite em memória.
 
 ### Páginas React no Pest: `assertInertia`
 
@@ -97,6 +115,10 @@ test.each([
 - **`within(elemento)`** procura só dentro daquele elemento. O `PlanetList.test.jsx` usa para
   conferir que "a olho nu" está no item de Júpiter, e não em outro.
 - **O teste fica ao lado do componente:** `ScoreCard.jsx` e `ScoreCard.test.jsx`.
+- **Menos o teste de página.** O plugin do Inertia (`@inertiajs/vite`) acha as páginas por um
+  glob em `resources/js/Pages/**/*.jsx`, e um `Index.test.jsx` ali entraria no build como se fosse
+  uma página, com a Testing Library junto. Por isso os testes de página ficam em
+  `resources/js/tests/Pages/` (`tests/Pages/Locations/Index.test.jsx`).
 
 **Pest × Vitest:** o Pest confere o que o servidor manda (as props). O Vitest confere o que o
 componente desenha com elas ("5,0", "63% iluminada").
@@ -138,6 +160,19 @@ usePage.mockReturnValue({ url: '/sky', props: { score: 8.4, ... } });
 - **`vi.fn()` + `mockReturnValue`** define o que o `usePage()` devolve em cada teste, como um
   `Http::fake([...])` com a resposta de cada cenário.
 
+### Clique, troca e espera: `fireEvent` e `waitFor`
+
+- **`fireEvent.click(botão)` e `fireEvent.change(select, { target: { value: '2' } })`** disparam
+  o evento como se o usuário clicasse ou escolhesse. É o `$this->post(...)` do lado do React.
+- **`waitFor(() => expect(...))`** repete a conferência até ela passar (ou o tempo acabar). Serve
+  quando o componente espera uma `Promise`, como a confirmação do SweetAlert2 no
+  `Locations/Index.test.jsx`.
+- **Um `useForm` de mentira:** o `LocationForm.test.jsx` troca o `useForm` do Inertia por uma
+  versão mínima com `useState`, só para ver os campos mudarem. Como o `vi.mock` roda antes dos
+  `import`, o React entra por `await import('react')` dentro da fábrica.
+- **Geolocalização de mentira:** o jsdom não tem `navigator.geolocation`. O teste o cria com
+  `Object.defineProperty` e escolhe se a posição chega ou se a permissão é negada.
+
 ### Configuração do Vitest
 
 - **`vitest.config.js`:** o plugin do React, o ambiente `jsdom` e só os arquivos
@@ -155,11 +190,6 @@ usePage.mockReturnValue({ url: '/sky', props: { score: 8.4, ... } });
 - **SQLite não é MySQL.** Pode haver diferenças pequenas de tipos. Até aqui não fizeram falta.
 - **`getByText` falha com dois elementos iguais na tela** ("Found multiple elements"). Se isso
   aparecer entre testes, o `cleanup()` do setup não rodou.
-
-## Ideias em aberto (não decididas)
-
-- `Http::preventStrayRequests()` em todos os testes, no `tests/Pest.php`.
-- `LOG_CHANNEL=null` no `phpunit.xml`, para os testes não gravarem em `storage/logs`.
 
 ## Comandos úteis
 

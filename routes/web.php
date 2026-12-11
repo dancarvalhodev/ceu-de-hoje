@@ -13,10 +13,10 @@ Route::inertia('/', 'Home')->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', RegisterPageController::class)->name('register');
-    Route::post('/register', RegisterController::class)->name('register.store');
+    Route::post('/register', RegisterController::class)->middleware('throttle:5,1')->name('register.store');
 
     Route::get('/login', LoginPageController::class)->name('login');
-    Route::post('/login', LoginController::class)->name('login.store');
+    Route::post('/login', LoginController::class)->middleware('throttle:5,1')->name('login.store');
 });
 
 Route::middleware('auth')->group(function () {

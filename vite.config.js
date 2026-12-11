@@ -13,6 +13,7 @@ export default defineConfig({
             fonts: [
                 bunny('Plus Jakarta Sans', {
                     weights: [400, 500, 600, 800],
+                    optimizedFallbacks: false,
                 }),
             ],
         }),

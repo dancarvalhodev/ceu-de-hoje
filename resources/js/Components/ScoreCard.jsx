@@ -17,7 +17,7 @@ export default function ScoreCard({ score }) {
         <div className="glass rounded-card px-6 py-8 text-center">
             <p className="text-sm font-semibold text-mist">Pontuação de observabilidade</p>
             <p className="mt-2 text-[104px] leading-none font-extrabold tracking-[-0.04em]">{formattedScore}</p>
-            <p className="text-sm text-haze">de 10</p>
+            <p className="mt-4 text-sm text-haze">de 10</p>
             <p className="mt-6 inline-block rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold">{bandLabel}</p>
         </div>
     );

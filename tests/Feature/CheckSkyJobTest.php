@@ -29,7 +29,6 @@ function fakeCloudCover(array $cloudCoverByLatitude): void
 }
 
 beforeEach(function () {
-    Http::preventStrayRequests();
     Mail::fake();
 
     // New moon: the score depends only on the clouds (clear sky = 10).
@@ -42,7 +41,7 @@ test('a clear sky sends the alert to the location owner', function () {
 
     CheckSkyJob::dispatchSync();
 
-    Mail::assertSent(GoodSkyAlert::class, fn (GoodSkyAlert $mail) => $mail->hasTo($location->user->email));
+    Mail::assertQueued(GoodSkyAlert::class, fn (GoodSkyAlert $mail) => $mail->hasTo($location->user->email));
 });
 
 test('a score below the minimum sends nothing', function () {
@@ -51,7 +50,7 @@ test('a score below the minimum sends nothing', function () {
 
     CheckSkyJob::dispatchSync();
 
-    Mail::assertNothingSent();
+    Mail::assertNothingQueued();
 });
 
 test('a user with several locations gets one e-mail with the best one', function () {
@@ -62,8 +61,8 @@ test('a user with several locations gets one e-mail with the best one', function
 
     CheckSkyJob::dispatchSync();
 
-    Mail::assertSentCount(1);
-    Mail::assertSent(GoodSkyAlert::class, fn (GoodSkyAlert $mail) => $mail->location->name === 'Sítio');
+    Mail::assertQueuedCount(1);
+    Mail::assertQueued(GoodSkyAlert::class, fn (GoodSkyAlert $mail) => $mail->location->name === 'Sítio');
 });
 
 test('a user without locations is skipped', function () {
@@ -72,7 +71,7 @@ test('a user without locations is skipped', function () {
     CheckSkyJob::dispatchSync();
 
     Http::assertNothingSent();
-    Mail::assertNothingSent();
+    Mail::assertNothingQueued();
 });
 
 test('a failure in one location does not stop the others', function () {
@@ -84,8 +83,25 @@ test('a failure in one location does not stop the others', function () {
 
     CheckSkyJob::dispatchSync();
 
-    Mail::assertSent(GoodSkyAlert::class, fn (GoodSkyAlert $mail) => $mail->location->name === 'Sítio');
+    Mail::assertQueued(GoodSkyAlert::class, fn (GoodSkyAlert $mail) => $mail->location->name === 'Sítio');
     Log::shouldHaveReceived('warning')
         ->once()
         ->withArgs(fn (string $message, array $context) => $context['location_id'] === $broken->id);
+});
+
+test('a response without the cloud cover skips that location too', function () {
+    $user = User::factory()->create();
+    Location::factory()->for($user)->create(['latitude' => 10]);
+    Location::factory()->for($user)->create(['name' => 'Sítio', 'latitude' => 20]);
+    Http::fake(function (Request $request) {
+        if ((int) $request['latitude'] === 10) {
+            return Http::response(['current' => []]);
+        }
+
+        return Http::response(['current' => ['cloud_cover' => 0]]);
+    });
+
+    CheckSkyJob::dispatchSync();
+
+    Mail::assertQueued(GoodSkyAlert::class, fn (GoodSkyAlert $mail) => $mail->location->name === 'Sítio');
 });

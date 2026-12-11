@@ -63,6 +63,11 @@ O mesmo `Dockerfile` tem dois alvos, `dev` e `prod`:
   domínio.
 - **Com um domínio, o Caddy pede e renova o certificado** na Let's Encrypt sozinho.
 - **O healthcheck chama `/up`,** a rota de saúde do Laravel. Assim testa o PHP junto.
+- **`encode zstd gzip`:** o Caddy comprime as respostas para quem aceita. O `app.js` cai de
+  360 KB para cerca de 112 KB na rede.
+- **Cabeçalhos de segurança** (bloco `header`): HSTS (o navegador só volta por HTTPS),
+  `nosniff`, `Referrer-Policy` e `frame-ancestors 'self'` (outro site não põe o app num
+  `iframe`). Em dev, sem HTTPS, o navegador ignora o HSTS.
 
 ### A subida de cada container PHP
 
@@ -79,6 +84,8 @@ O mesmo `Dockerfile` tem dois alvos, `dev` e `prod`:
 
 - `APP_ENV=production`, `APP_DEBUG=false` e `LOG_CHANNEL=stderr`. O log aparece no
   `docker compose logs`.
+- **`SESSION_SECURE_COOKIE=true`:** o cookie de sessão ganha a marca `Secure` e só viaja por
+  HTTPS, nunca numa primeira visita por `http://`.
 - **HTTPS sem `trustProxies`:** quem fala com o PHP é o próprio Caddy, e ele já avisa que a
   conexão é `https`. O `trustProxies`
   ([docs](https://laravel.com/docs/13.x/requests#configuring-trusted-proxies)) só seria preciso

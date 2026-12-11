@@ -45,7 +45,9 @@ E quatro plugins:
 A fonte do app, a **Plus Jakarta Sans** (pesos 400, 500, 600 e 800), entra pela opção `fonts` do
 `laravel()`, com `bunny('Plus Jakarta Sans', { weights: [...] })`. No build, o plugin baixa os
 arquivos da fonte do Bunny Fonts e os copia para `public/build`; a casca os carrega com `@fonts`.
-O navegador do usuário só fala com o próprio app (detalhes em `visual.md`).
+O navegador do usuário só fala com o próprio app (detalhes em `visual.md`). O
+`optimizedFallbacks: false` desliga o ajuste da fonte reserva, que exigiria o pacote `fontaine`;
+sem ele, o build avisa a cada execução.
 
 ### De onde a página carrega
 

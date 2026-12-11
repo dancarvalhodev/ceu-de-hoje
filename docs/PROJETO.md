@@ -29,8 +29,15 @@ completo e publicado, que dê para explicar para qualquer um.
 - React, Inertia ou qualquer framework JS antes da etapa 5. Até ela, a única exceção foi o botão
   "Usar minha localização", em JS puro; na etapa 5 ele passou para o componente React do
   formulário.
-- Login social, recuperação de senha, verificação de e-mail, painel de admin, API pública,
-  multi-idioma. Podem virar versão 2.
+- Login social, recuperação de senha, verificação de e-mail, cancelar o alerta, painel de
+  admin, API pública, multi-idioma. Podem virar versão 2.
+
+## Limitações conhecidas
+
+- **O alerta não pode ser cancelado, e o e-mail do cadastro não é verificado.** Quem cadastra o
+  e-mail de outra pessoa faz essa pessoa receber o alerta das 20h sem um jeito de parar. O
+  cadastro tem limite de 5 tentativas por minuto, e o volume fica dentro do plano grátis do
+  Resend. A correção (verificação de e-mail e um link para cancelar) é da versão 2.
 
 ## Escopo por etapa
 
@@ -43,6 +50,7 @@ completo e publicado, que dê para explicar para qualquer um.
 | 6. Painel em React | Componentes `ScoreCard` e `MoonPhase`, cobertura de nuvens atual, responsivo | Página "Céu agora" inteira em React, publicada |
 | 7. Planetas visíveis | Hook `useVisiblePlanets` com astronomy-engine e componente `PlanetList` | O painel lista os sete planetas e diz, para agora, se cada um se vê a olho nu, com telescópio ou de nenhuma forma |
 | 8. Visual novo | Tema "Crepúsculo em gradiente" no Tailwind 4: fundo que muda com a pontuação, cartões de vidro fosco, Plus Jakarta Sans; e-mail no mesmo estilo; deploy | App inteiro no visual novo, com contraste AA e funcionando em 375 px; no ar com React, planetas e visual novo |
+| 9. Acabamento | Dependências em dia, seeder de demonstração, README com prints, decisões técnicas e diagrama do fluxo, revisão geral do código | Sem avisos de segurança; README completo; correções da revisão no ar |
 
 Cada etapa ganha seu plano em `.claude/plans/` quando chegar a vez dela.
 

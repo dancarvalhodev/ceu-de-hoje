@@ -59,3 +59,14 @@ test('a logged in user cannot open the login page', function () {
 
     $response->assertRedirect(route('home'));
 });
+
+test('the sixth login attempt in a minute is blocked', function () {
+    $user = User::factory()->create(['password' => 'segredo123']);
+    $attempt = ['email' => $user->email, 'password' => 'senha-errada'];
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->post(route('login.store'), $attempt);
+    }
+
+    $this->post(route('login.store'), $attempt)->assertTooManyRequests();
+});

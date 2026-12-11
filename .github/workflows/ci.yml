@@ -7,6 +7,12 @@ on:
   pull_request:
   workflow_call:
 
+# A push to a branch with an open PR starts two runs (push and pull_request); one is enough.
+# On master the run belongs to a deploy, so it is never cancelled.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
   tests:
     runs-on: ubuntu-latest

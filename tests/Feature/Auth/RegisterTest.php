@@ -50,3 +50,23 @@ test('a logged in user cannot open the register page', function () {
 
     $response->assertRedirect(route('home'));
 });
+
+test('an e-mail typed with capital letters is saved in lowercase', function () {
+    $this->post(route('register.store'), [
+        'name' => 'Ana Souza',
+        'email' => 'Ana@Example.com',
+        'password' => 'segredo123',
+        'password_confirmation' => 'segredo123',
+    ]);
+
+    $this->assertDatabaseHas('users', ['email' => 'ana@example.com']);
+});
+
+test('the sixth registration in a minute is blocked', function () {
+    for ($i = 0; $i < 5; $i++) {
+        $this->post(route('register.store'), ['name' => '', 'email' => '', 'password' => '']);
+    }
+
+    $this->post(route('register.store'), ['name' => '', 'email' => '', 'password' => ''])
+        ->assertTooManyRequests();
+});
