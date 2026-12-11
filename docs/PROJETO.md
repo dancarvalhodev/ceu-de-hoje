@@ -29,8 +29,15 @@ completo e publicado, que dê para explicar para qualquer um.
 - React, Inertia ou qualquer framework JS antes da etapa 5. Até ela, a única exceção foi o botão
   "Usar minha localização", em JS puro; na etapa 5 ele passou para o componente React do
   formulário.
-- Login social, recuperação de senha, verificação de e-mail, painel de admin, API pública,
-  multi-idioma. Podem virar versão 2.
+- Login social, recuperação de senha, verificação de e-mail, cancelar o alerta, painel de
+  admin, API pública, multi-idioma. Podem virar versão 2.
+
+## Limitações conhecidas
+
+- **O alerta não pode ser cancelado, e o e-mail do cadastro não é verificado.** Quem cadastra o
+  e-mail de outra pessoa faz essa pessoa receber o alerta das 20h sem um jeito de parar. O
+  cadastro tem limite de 5 tentativas por minuto, e o volume fica dentro do plano grátis do
+  Resend. A correção (verificação de e-mail e um link para cancelar) é da versão 2.
 
 ## Escopo por etapa
 

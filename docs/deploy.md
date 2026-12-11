@@ -304,6 +304,7 @@ REDIS_HOST=redis
 CACHE_STORE=redis
 QUEUE_CONNECTION=redis
 SESSION_DRIVER=redis
+SESSION_SECURE_COOKIE=true
 
 MAIL_MAILER=resend
 RESEND_API_KEY=<a chave re_... do Resend>

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class RegisterRequest extends FormRequest
 {
@@ -13,13 +14,23 @@ class RegisterRequest extends FormRequest
     }
 
     /**
+     * Phones often capitalize the first letter; the e-mail is saved in lowercase.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('email')) {
+            $this->merge(['email' => Str::lower($this->string('email'))]);
+        }
+    }
+
+    /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
@@ -33,7 +44,6 @@ class RegisterRequest extends FormRequest
             'name.required' => 'Informe o seu nome.',
             'name.max' => 'O nome pode ter no máximo 255 caracteres.',
             'email.required' => 'Informe o seu e-mail.',
-            'email.lowercase' => 'Escreva o e-mail só com letras minúsculas.',
             'email.email' => 'Informe um e-mail válido.',
             'email.max' => 'O e-mail pode ter no máximo 255 caracteres.',
             'email.unique' => 'Já existe uma conta com este e-mail.',

@@ -169,6 +169,11 @@ just cs         # Pint
 
 `just` sem argumentos lista os outros comandos.
 
+## Limitações conhecidas
+
+- O alerta ainda não tem um link para cancelar, e o e-mail do cadastro não é verificado. Os dois
+  ficaram para uma versão 2 ([`docs/PROJETO.md`](docs/PROJETO.md)).
+
 ## Deploy
 
 Cada push na `master` dispara o GitHub Actions: os testes rodam, as imagens de produção (PHP e

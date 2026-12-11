@@ -115,6 +115,10 @@ test.each([
 - **`within(elemento)`** procura só dentro daquele elemento. O `PlanetList.test.jsx` usa para
   conferir que "a olho nu" está no item de Júpiter, e não em outro.
 - **O teste fica ao lado do componente:** `ScoreCard.jsx` e `ScoreCard.test.jsx`.
+- **Menos o teste de página.** O plugin do Inertia (`@inertiajs/vite`) acha as páginas por um
+  glob em `resources/js/Pages/**/*.jsx`, e um `Index.test.jsx` ali entraria no build como se fosse
+  uma página, com a Testing Library junto. Por isso os testes de página ficam em
+  `resources/js/tests/Pages/` (`tests/Pages/Locations/Index.test.jsx`).
 
 **Pest × Vitest:** o Pest confere o que o servidor manda (as props). O Vitest confere o que o
 componente desenha com elas ("5,0", "63% iluminada").
@@ -155,6 +159,19 @@ usePage.mockReturnValue({ url: '/sky', props: { score: 8.4, ... } });
   pacote recebe a versão do teste.
 - **`vi.fn()` + `mockReturnValue`** define o que o `usePage()` devolve em cada teste, como um
   `Http::fake([...])` com a resposta de cada cenário.
+
+### Clique, troca e espera: `fireEvent` e `waitFor`
+
+- **`fireEvent.click(botão)` e `fireEvent.change(select, { target: { value: '2' } })`** disparam
+  o evento como se o usuário clicasse ou escolhesse. É o `$this->post(...)` do lado do React.
+- **`waitFor(() => expect(...))`** repete a conferência até ela passar (ou o tempo acabar). Serve
+  quando o componente espera uma `Promise`, como a confirmação do SweetAlert2 no
+  `Locations/Index.test.jsx`.
+- **Um `useForm` de mentira:** o `LocationForm.test.jsx` troca o `useForm` do Inertia por uma
+  versão mínima com `useState`, só para ver os campos mudarem. Como o `vi.mock` roda antes dos
+  `import`, o React entra por `await import('react')` dentro da fábrica.
+- **Geolocalização de mentira:** o jsdom não tem `navigator.geolocation`. O teste o cria com
+  `Object.defineProperty` e escolhe se a posição chega ou se a permissão é negada.
 
 ### Configuração do Vitest
 

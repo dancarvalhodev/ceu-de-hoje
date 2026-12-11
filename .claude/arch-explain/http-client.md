@@ -22,20 +22,29 @@ linha e recebe o prato pronto. Nos testes, dá para trocar a cozinha por uma de 
 ### A chamada
 
 ```php
-$response = $this->http->get('https://api.open-meteo.com/v1/forecast', [
+$response = $this->http->timeout(5)->get('https://api.open-meteo.com/v1/forecast', [
     'latitude' => $location->latitude,
     'longitude' => $location->longitude,
     'current' => 'cloud_cover',
 ])->throw();
 
 $cloudCover = $response->json('current.cloud_cover');
+
+if ($cloudCover === null) {
+    throw new RequestException($response);
+}
 ```
 
 - **O segundo argumento do `get()`** vira a query string.
 - **`->throw()`:** por padrão, o client **não** lança exceção em 4xx e 5xx (o Guzzle lança). O
   `throw()` faz um erro HTTP virar `RequestException`. Falha de conexão já vira
   `ConnectionException` sozinha.
-- **`->json('current.cloud_cover')`:** decodifica e pega a chave com notação de ponto.
+- **`->timeout(5)`:** desiste depois de 5 segundos e lança `ConnectionException`. Sem ele, o
+  client espera 30 s, e a página fica carregando esse tempo todo se a API travar.
+- **`->json('current.cloud_cover')`:** decodifica e pega a chave com notação de ponto. Se a chave
+  não vier, devolve `null`.
+- **Resposta 200 sem o valor:** o serviço lança a mesma `RequestException` de um erro HTTP. Quem
+  chama (`SkyController` e `CheckSkyJob`) já trata essa exceção, e nada vai para o cache.
 
 Fica em `app/Services/ForecastService.php`, método `currentCloudCover()`.
 

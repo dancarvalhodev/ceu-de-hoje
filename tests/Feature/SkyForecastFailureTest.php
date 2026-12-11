@@ -53,3 +53,14 @@ test('a failed forecast is not cached, so the next visit tries again', function 
 
     Http::assertSentCount(2);
 });
+
+test('a response without the cloud cover sends no score either', function () {
+    Http::fake(['api.open-meteo.com/*' => Http::response(['current' => []])]);
+
+    $response = $this->actingAs($this->location->user)->get(route('sky'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('score', null)
+        ->where('cloudCover', null)
+    );
+});

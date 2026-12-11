@@ -93,6 +93,28 @@ faixa "Céu bom" (o fundo laranja) não aparece. A captura precisa acontecer **a
 14. **As oito decisões técnicas da proposta 10 entram no README** (2026-12-11, etapa 5), cada uma
     com o link para o código.
 
+15. **Correções da revisão geral** (2026-12-11, etapa 6a), todos os itens do relatório:
+    1. `throttle:5,1` nas rotas POST de login e registro;
+    2. `CheckSkyJob` põe cada e-mail na fila (`Mail::to()->queue()`);
+    3. `ForecastService` lança `RequestException` quando a resposta vem sem `cloud_cover`;
+    4. `SESSION_SECURE_COOKIE=true` no roteiro do `.env` de produção (`docs/deploy.md`);
+    5. alerta sem cancelamento e cadastro sem verificação registrados como limitação no README
+       e no `docs/PROJETO.md`;
+    6. `->timeout(5)` na chamada ao Open-Meteo;
+    7. `encode zstd gzip` no Caddyfile;
+    8. e-mail do registro passado para minúsculas no `prepareForValidation()`;
+    9. `role="status"` na mensagem do botão "Usar minha localização";
+    10. cabeçalhos de segurança no Caddyfile (HSTS, `nosniff`, `Referrer-Policy`,
+        `frame-ancestors`);
+    11. grupo de `concurrency` no `ci.yml`;
+    12. testes no Vitest para `LocationForm`, `LocationPicker` e a exclusão em
+        `Locations/Index`;
+    13. nome do local escapado no Markdown do e-mail.
+
+16. **Testes de página fora de `Pages/`** (2026-12-11, etapa 6b). O `@inertiajs/vite` empacota
+    como página todo `.jsx` de `resources/js/Pages/`, então o teste de `Locations/Index` fica em
+    `resources/js/tests/Pages/Locations/Index.test.jsx`. Regra registrada no `code-style.md`.
+
 ### Propostas do plano (para o dev aprovar ao executar)
 
 9. **Seeder de demonstração no `DatabaseSeeder`,** com factories: o usuário "Demo"
@@ -248,5 +270,7 @@ faixa "Céu bom" (o fundo laranja) não aparece. A captura precisa acontecer **a
 - [x] 3. Prints — confirmada em 2026-12-11
 - [x] 4. README: descrição, prints e como rodar — confirmada em 2026-12-11
 - [x] 5. README: decisões técnicas e diagrama — confirmada em 2026-12-11
-- [ ] 6a. Revisão geral: relatório
-- [ ] 6b. Correções aprovadas e PR
+- [x] 6a. Revisão geral: relatório — confirmada em 2026-12-11
+- [x] 6b. Correções aprovadas e PR — confirmada em 2026-12-11
+
+Plano concluído em 2026-12-11.
