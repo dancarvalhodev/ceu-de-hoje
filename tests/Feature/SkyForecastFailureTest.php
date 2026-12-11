@@ -6,8 +6,6 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    Http::preventStrayRequests();
-
     $this->location = Location::factory()->create();
 });
 

@@ -34,7 +34,9 @@ test('a location of another user returns 404', function () {
   teste. Para rotas, controllers e Jobs.
 - **`tests/Unit`:** não sobem o Laravel. Rápidos, para classes de `app/Services/` sem
   dependências, como o `SkyScore`.
-- **Quem liga isso** é o `tests/Pest.php`.
+- **Quem liga isso** é o `tests/Pest.php`. Para todo teste de `tests/Feature`, ele aplica o
+  `TestCase`, o `RefreshDatabase` e um `beforeEach` com `Http::preventStrayRequests()`: uma
+  chamada HTTP sem `Http::fake()` derruba o teste, em vez de ir para a internet.
 - **`->with([...])` (dataset):** o mesmo teste roda para cada linha. O `SkyScoreTest` usa para a
   tabela de notas.
 
@@ -48,6 +50,7 @@ O `phpunit.xml` troca os serviços de dev por versões em memória:
 | Sessão e cache | Redis | `array` |
 | Fila | Redis | `sync` (o Job roda na hora) |
 | E-mail | Mailpit | `array` |
+| Log | `storage/logs` | `null` (descartado) |
 
 - **Os testes não precisam do MySQL nem do Redis,** e não mexem nos dados de dev.
 - **`RefreshDatabase`:** cada teste começa com o banco vazio
@@ -55,6 +58,21 @@ O `phpunit.xml` troca os serviços de dev por versões em memória:
 - **Nada de rede:** `Http::fake()`, `Mail::fake()`, `Queue::fake()` (`http-client.md`,
   `queues-and-mail.md`).
 - **Dados de teste** vêm das factories: `Location::factory()->for($user)->create()`.
+- **Log descartado não impede conferir o log.** O `Log::spy()` troca o logger inteiro, então o
+  `SkyForecastFailureTest` confere o `Log::warning` mesmo com o canal `null`.
+
+### Dados de demonstração: o seeder
+
+O `DatabaseSeeder` ([docs](https://laravel.com/docs/13.x/seeding)) cria o usuário demo
+(`demo@example.com`, senha `password`) com três locais públicos: São Paulo, San Pedro de Atacama
+(céu quase sempre limpo) e Londres (muitas vezes nublada).
+
+- **Seeder é o `INSERT` de dados iniciais**, só que em PHP e com os models: `just artisan db:seed`
+  roda o `run()`.
+- **Roda de novo sem duplicar:** `firstOrCreate()` procura pelo e-mail (e pelo nome do local) e só
+  cria o que falta.
+- **Grava no banco de dev**, não no de teste. O `DatabaseSeederTest` chama `$this->seed()`, que
+  roda o mesmo seeder no SQLite em memória.
 
 ### Páginas React no Pest: `assertInertia`
 
@@ -155,11 +173,6 @@ usePage.mockReturnValue({ url: '/sky', props: { score: 8.4, ... } });
 - **SQLite não é MySQL.** Pode haver diferenças pequenas de tipos. Até aqui não fizeram falta.
 - **`getByText` falha com dois elementos iguais na tela** ("Found multiple elements"). Se isso
   aparecer entre testes, o `cleanup()` do setup não rodou.
-
-## Ideias em aberto (não decididas)
-
-- `Http::preventStrayRequests()` em todos os testes, no `tests/Pest.php`.
-- `LOG_CHANNEL=null` no `phpunit.xml`, para os testes não gravarem em `storage/logs`.
 
 ## Comandos úteis
 

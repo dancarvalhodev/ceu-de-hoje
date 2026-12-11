@@ -29,7 +29,6 @@ function fakeCloudCover(array $cloudCoverByLatitude): void
 }
 
 beforeEach(function () {
-    Http::preventStrayRequests();
     Mail::fake();
 
     // New moon: the score depends only on the clouds (clear sky = 10).

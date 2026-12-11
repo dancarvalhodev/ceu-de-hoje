@@ -232,7 +232,7 @@ faixa "Céu bom" (o fundo laranja) não aparece. A captura precisa acontecer **a
 ## Progresso
 
 - [x] 1. Dependências e CI — confirmada em 2026-12-11
-- [ ] 2. Testes e seeder
+- [x] 2. Testes e seeder — confirmada em 2026-12-11
 - [ ] 3. Prints e GIF
 - [ ] 4. README: descrição, prints e como rodar
 - [ ] 5. README: decisões técnicas e diagrama

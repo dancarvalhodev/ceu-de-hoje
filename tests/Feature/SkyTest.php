@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    Http::preventStrayRequests();
-
     Http::fake([
         'api.open-meteo.com/*' => Http::response(['current' => ['cloud_cover' => 0]]),
     ]);

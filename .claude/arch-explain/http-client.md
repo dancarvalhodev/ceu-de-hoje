@@ -90,8 +90,6 @@ Há duas portas para o mesmo objeto:
 ### Nos testes
 
 ```php
-Http::preventStrayRequests();
-
 Http::fake([
     'api.open-meteo.com/*' => Http::response(['current' => ['cloud_cover' => 92]]),
 ]);
@@ -101,7 +99,8 @@ Http::assertSent(fn (Request $request) => $request['current'] === 'cloud_cover')
 
 - **`Http::fake([...])`:** padrão de URL → resposta falsa. Nada sai para a rede.
 - **`Http::preventStrayRequests()`:** uma requisição sem fake vira exceção, em vez de ir para a
-  internet sem ninguém perceber.
+  internet sem ninguém perceber. Vale para todo feature test: está no `beforeEach` do
+  `tests/Pest.php`, então o teste não precisa chamá-lo.
 - **`Http::assertSent()` e `assertSentCount()`:** conferem o que foi pedido. `$request['x']` lê um
   parâmetro da query.
 - **Falhas:** `Http::response('...', 500)` simula erro HTTP, e `Http::failedConnection()` simula
