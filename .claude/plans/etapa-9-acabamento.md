@@ -90,6 +90,9 @@ faixa "Céu bom" (o fundo laranja) não aparece. A captura precisa acontecer **a
       layout do Markdown mail, e o `config/app.php` passa a usar `pt_BR` quando o `APP_LOCALE`
       não está no `.env`, como no `.env` de produção.
 
+14. **As oito decisões técnicas da proposta 10 entram no README** (2026-12-11, etapa 5), cada uma
+    com o link para o código.
+
 ### Propostas do plano (para o dev aprovar ao executar)
 
 9. **Seeder de demonstração no `DatabaseSeeder`,** com factories: o usuário "Demo"
@@ -244,6 +247,6 @@ faixa "Céu bom" (o fundo laranja) não aparece. A captura precisa acontecer **a
 - [x] 2. Testes e seeder — confirmada em 2026-12-11
 - [x] 3. Prints — confirmada em 2026-12-11
 - [x] 4. README: descrição, prints e como rodar — confirmada em 2026-12-11
-- [ ] 5. README: decisões técnicas e diagrama
+- [x] 5. README: decisões técnicas e diagrama — confirmada em 2026-12-11
 - [ ] 6a. Revisão geral: relatório
 - [ ] 6b. Correções aprovadas e PR

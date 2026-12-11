@@ -75,6 +75,57 @@ Arredondada a uma casa decimal.
 
 As nuvens vêm da API do Open-Meteo; a iluminação da lua é calculada localmente.
 
+## Como funciona por dentro
+
+```mermaid
+flowchart LR
+    OM["Open-Meteo<br/>nuvens agora"] -->|"cache de 1h"| FS[ForecastService]
+    MP["MoonPhase<br/>iluminação da lua"] --> SS
+    FS --> SS["SkyScore<br/>nota de 0 a 10"]
+
+    SS --> SC[SkyController]
+    SC -->|"props pelo Inertia"| UI["Tela Céu agora<br/>(React)"]
+
+    SCH["Scheduler<br/>todo dia às 20h"] --> Q[("Fila no Redis")]
+    Q --> JOB[CheckSkyJob]
+    JOB -->|"cada local do usuário"| SS
+    JOB -->|"melhor local com nota ≥ 7"| MAIL[GoodSkyAlert]
+    MAIL --> RS[Resend]
+```
+
+A mesma pontuação serve à tela e ao alerta. Na tela, ela é calculada a cada visita; no alerta,
+o Job calcula a de cada local e manda um e-mail só, com o melhor.
+
+## Decisões técnicas
+
+- **Login feito à mão, sem starter kit.** Registro, login e logout com controllers, Form Requests
+  e o middleware `auth`, sem Breeze, Jetstream ou Fortify, para entender a sessão e o `Auth` do
+  Laravel por dentro ([`app/Http/Controllers/Auth`](app/Http/Controllers/Auth)).
+- **Infraestrutura Docker própria, sem Sail.** Caddy, php-fpm, MySQL, Redis e Mailpit no Compose,
+  comandados pelo `just`; o computador não precisa de PHP nem de Node
+  ([`compose.yaml`](compose.yaml), [`justfile`](justfile)).
+- **Regra de negócio em serviços testados sem rede.** `ForecastService`, `MoonPhase` e `SkyScore`
+  recebem as dependências pelo construtor. Os testes trocam o Open-Meteo por `Http::fake()`, e
+  uma chamada sem fake derruba o teste. A previsão fica 1 hora no cache, com a chave pelas
+  coordenadas ([`app/Services`](app/Services)).
+- **Alerta num Job diário na fila.** O Scheduler põe o `CheckSkyJob` na fila do Redis às 20h. Se
+  o Open-Meteo falhar num local, o Job registra o aviso e segue com os outros
+  ([`app/Jobs/CheckSkyJob.php`](app/Jobs/CheckSkyJob.php)).
+- **React com Inertia, sem API.** O controller manda só as props que a página usa e as URLs já
+  montadas com `route()`. O local escolhido fica na URL (`/sky?location=3`), sem estado no React
+  ([`app/Http/Controllers/SkyController.php`](app/Http/Controllers/SkyController.php)).
+- **Planetas calculados no navegador.** Uma função pura com a astronomy-engine, envolvida num
+  `useMemo`, testada no Vitest contra as efemérides do JPL Horizons, da NASA
+  ([`resources/js/lib/visiblePlanets.js`](resources/js/lib/visiblePlanets.js)).
+- **Fundo em três faixas.** Uma camada de gradiente por faixa, trocadas por transição de
+  opacidade, que o CSS sabe animar. O contraste AA foi conferido em cada faixa, e com "reduzir
+  movimento" a troca é instantânea
+  ([`resources/js/Components/Layout.jsx`](resources/js/Components/Layout.jsx)).
+- **Deploy em ARM.** O GitHub Actions gera imagens ARM, publica no GitHub Container Registry e
+  sobe a versão nova por SSH numa VM Always Free da Oracle. A migração roda na subida do
+  container, e voltar uma versão é subir a imagem de um commit anterior
+  ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)).
+
 ## Stack
 
 - **Laravel 13** com **PHP 8.5**
