@@ -100,6 +100,11 @@ Schedule::job(new CheckSkyJob)->dailyAt('20:00')->timezone('America/Sao_Paulo');
 - **Pegadinha da chave `markdown`:** o Laravel junta o `config/mail.php` do app com o do
   framework só no primeiro nível. Declarar `markdown` só com o `theme` apagaria o `paths`, e o
   tema não seria achado. Por isso as duas entradas estão lá.
+- **Rodapé em português** ([docs](https://laravel.com/docs/13.x/localization#using-translation-strings-as-keys)):
+  o layout do framework escreve `{{ __('All rights reserved.') }}`. O `__()` procura a frase no
+  `lang/pt_BR.json` do idioma atual e devolve "Todos os direitos reservados.". É um dicionário
+  frase → tradução, sem tocar no layout. O idioma vem do `APP_LOCALE`, com `pt_BR` como padrão
+  no `config/app.php`.
 - **O CSS vira `style=""` em cada tag.** Muitos clientes de e-mail ignoram `<style>`, então o
   Laravel copia cada regra para dentro das tags (CSS inline). Gradiente, vidro e fonte externa
   ficam de fora: boa parte dos clientes não mostra.
