@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#141a40">
+    <title>Sem conexão · Céu de Hoje</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!-- Standalone page, without Vite: the service worker serves it when there is no network -->
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            box-sizing: border-box;
+            background: linear-gradient(to bottom, #3b2a78, #141a40);
+            color: #ffffff;
+            font-family: system-ui, sans-serif;
+            text-align: center;
+        }
+
+        main {
+            max-width: 24rem;
+        }
+
+        img {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 1rem;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 0.75rem 1.5rem;
+            border: 0;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #141a40;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/icons/icon-192.png" alt="">
+        <h1>Sem conexão</h1>
+        <p>O Céu de Hoje precisa da internet para buscar as nuvens de agora. Confira sua conexão e tente de novo.</p>
+        <button type="button" onclick="location.reload()">Tentar de novo</button>
+    </main>
+</body>
+</html>
