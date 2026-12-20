@@ -54,6 +54,13 @@ mais, com um link para a tela daquele local.
   <img src="docs/images/alert-email.png" width="320" alt="E-mail O céu está bom hoje, com San Pedro de Atacama, pontuação 9,8 e o botão Ver o céu agora">
 </p>
 
+### Instalar como app (PWA)
+
+O app pode ser instalado no celular e no computador, com ícone próprio e janela sem a barra do
+navegador: no Chrome e no Edge, pelo ícone de instalar na barra de endereço (ou "Adicionar à tela
+inicial" no Android); no iPhone, pelo Safari, em Compartilhar → "Adicionar à Tela de Início". Sem
+internet, ele mostra uma página "Sem conexão" em vez do erro do navegador.
+
 ## Como a pontuação funciona
 
 A pontuação começa em 10 e perde por dois motivos: as **nuvens** tiram na mesma proporção (céu

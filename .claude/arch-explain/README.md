@@ -15,6 +15,7 @@ Leia o do assunto antes de mexer nele.
 | Visual "Crepúsculo": tokens, fonte, vidro fosco, gradiente, contraste | `visual.md` |
 | Botão "Usar minha localização" | `geolocation.md` |
 | Planetas visíveis, altura e azimute, astronomy-engine | `planets.md` |
+| Instalar como app: manifesto, service worker, página offline | `pwa.md` |
 
 ## Laravel
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <defs>
+        <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c2552e" />
+            <stop offset="0.38" stop-color="#8a3a7e" />
+            <stop offset="0.68" stop-color="#3b2a78" />
+            <stop offset="1" stop-color="#141a40" />
+        </linearGradient>
+    </defs>
+    <!-- Full bleed, no rounded corners: each system cuts its own shape (maskable icon) -->
+    <rect width="512" height="512" fill="url(#dusk)" />
+    <!-- Same moon and star as favicon.svg, scaled to stay inside the 80% safe zone -->
+    <g transform="translate(64 64) scale(12)">
+        <path d="M24 18.5A8 8 0 0 1 13.5 8a8 8 0 1 0 10.5 10.5Z" fill="#ffffff" />
+        <circle cx="23.5" cy="9" r="1.5" fill="#ffffff" />
+    </g>
+</svg>

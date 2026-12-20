@@ -253,6 +253,10 @@ export default function ScoreCard({ score }) {
   quando a prop não vem. É o `function icon(string $class = 'h-6 w-6')` do PHP.
 - **Função auxiliar fora do componente:** o `cloudLabel()` do `CloudCover` fica no mesmo arquivo,
   fora do `function CloudCover`, porque não usa props nem estado. É uma função privada do arquivo.
+- **Componente dentro de um array:** a `Home` guarda o ícone de cada card numa constante
+  (`{ Icon: CloudIcon, title: ... }`) e desenha com `<Icon />` dentro do `map`. Componente é só
+  uma função, então pode ir numa variável, como um `callable` no PHP. O nome precisa começar com
+  maiúscula: `<icon />` o React trataria como uma tag HTML desconhecida.
 
 O componente `MoonPhase` e a classe PHP `App\Services\MoonPhase` têm o mesmo nome, mas não se
 conhecem: a classe calcula no servidor, e o componente desenha no navegador.
